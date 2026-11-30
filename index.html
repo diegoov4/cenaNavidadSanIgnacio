@@ -31,7 +31,8 @@ h1{margin:0;line-height:.95;font-weight:400}
 .ev .s::before,.ev .s::after{content:"";height:1px;width:34px;background:var(--gold)}
 .ev .s::before{display:none}
 .ev .k{margin:0;line-height:1.2}
-.dj{display:flex;align-items:center;gap:16px;margin-top:20px;padding:12px 18px 12px 12px;border:1px solid var(--edge);border-radius:12px;background:rgba(28,18,11,.7);width:fit-content;max-width:100%}
+.boxes{display:grid;gap:12px;margin-top:20px;width:fit-content;max-width:100%}
+.dj{display:flex;align-items:center;gap:16px;padding:12px 18px 12px 12px;border:1px solid var(--edge);border-radius:12px;background:rgba(28,18,11,.7)}
 .dj svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 0 8px #e6bf6a55)}
 .dj .am{display:block;font-size:15px;color:var(--soft);text-transform:uppercase;letter-spacing:.02em}
 .dj .nm{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:600;text-transform:uppercase;line-height:1.15}
@@ -94,8 +95,20 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
           <h1 class="k">Comida cóctel de Navidad</h1>
           <div class="d">26 de diciembre</div>
           <div class="cd" id="cd" hidden></div>
-          <div class="b">Barra libre de <span>14–17 h</span> <span>(3 h)</span></div>
-          <div class="s">Cerveza, vinos y refrescos</div>
+        </div>
+        <div class="boxes">
+        <div class="dj">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M44 24h5a8 8 0 0 1 8 8v6a8 8 0 0 1-8 8h-5" fill="none" stroke="var(--ink)" stroke-width="4"/>
+            <path d="M12 20h32v34a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5z" fill="var(--gold)"/>
+            <path d="M12 20h32v6H12z" fill="#c99a3e"/>
+            <rect x="18" y="30" width="3" height="22" rx="1.5" fill="#fff" opacity=".35"/>
+            <rect x="35" y="30" width="3" height="22" rx="1.5" fill="#000" opacity=".12"/>
+            <circle cx="27" cy="44" r="1.6" fill="#fff" opacity=".7"/><circle cx="31" cy="37" r="1.2" fill="#fff" opacity=".7"/><circle cx="25" cy="33" r="1" fill="#fff" opacity=".7"/>
+            <path d="M10 21c-2-5 2-10 7-9 1-5 8-7 12-3 4-4 11-2 12 3 5-1 8 4 6 9z" fill="var(--ink)"/>
+            <path d="M42 21c0 4 4 4 4 8s-4 3-4 0" fill="var(--ink)"/>
+          </svg>
+          <div><span class="am">Barra libre de 14 a 17 h (3 h)</span><span class="nm">Cerveza, vinos y refrescos</span></div>
         </div>
         <div class="dj">
           <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -111,6 +124,7 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
             <rect x="8" y="56" width="48" height="3" rx="1.5" fill="var(--gold)" opacity=".6"/>
           </svg>
           <div><span class="am">Amenizarán la fiesta</span><span class="nm"><b>DJ</b> Toni &amp; <b>DJ</b> Calailla</span></div>
+        </div>
         </div>
         <div class="facts">
           <div><b>Contacto:</b> Javi Kasas <a class="tel" href="tel:+34645763139" style="color:inherit">+34 645 76 31 39</a></div>
