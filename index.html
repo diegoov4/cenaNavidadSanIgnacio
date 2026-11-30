@@ -13,7 +13,7 @@
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 Oswald,"Arial Narrow",sans-serif;overflow-x:clip;margin:0}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.hero{background:linear-gradient(180deg,rgba(20,12,7,.55),rgba(28,18,11,.96) 92%),url(img/cartel.jpg) center 42%/cover no-repeat;padding-block:28px 40px;border-bottom:3px solid var(--edge)}
+.hero{background:linear-gradient(180deg,rgba(20,12,7,.72),rgba(28,18,11,.97) 80%),url(img/cartel.jpg) center 42%/cover no-repeat;padding-block:28px 40px;border-bottom:3px solid var(--edge)}
 .lights{height:22px;margin:0 0 18px;background:radial-gradient(circle at 12px 11px,#ffd36b 0 4px,transparent 5px) 0 0/48px 22px,radial-gradient(circle at 36px 11px,#e8473c 0 4px,transparent 5px) 0 0/48px 22px;filter:drop-shadow(0 0 6px #ffcc6688)}
 .wrap{max-width:1180px;margin:0 auto}
 .top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
@@ -36,6 +36,17 @@ h1{margin:0;line-height:.95;font-weight:400}
 .dj .am{display:block;font-size:15px;color:var(--soft);text-transform:uppercase;letter-spacing:.02em}
 .dj .nm{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:600;text-transform:uppercase;line-height:1.15}
 .dj b{color:var(--gold);font-weight:600}
+.cd{display:inline-block;margin:6px 0 4px;padding:4px 12px;border-radius:999px;background:var(--red);color:#fff;font-size:17px;font-weight:600;letter-spacing:.02em}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{margin:0;display:grid;place-items:center;min-height:48px;border:1px solid var(--edge);border-radius:10px;background:#1d130b;color:var(--soft);font-size:18px;font-weight:600;cursor:pointer;text-transform:uppercase}
+.seg input:checked+label{color:#fff;border-color:transparent}
+#e-si:checked+label{background:var(--green)}
+#e-no:checked+label{background:#7a2a22}
+.seg input:focus-visible+label{outline:2px solid var(--gold);outline-offset:2px}
+.no-h{margin:22px 0 6px;font-size:18px;font-weight:600;text-transform:uppercase;color:var(--soft)}
+.list.no .p{background:#4a3524;color:var(--soft);font-size:16px}
+.list.no .nm{color:var(--soft)}
 .facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-size:18px;text-transform:uppercase}
 .facts b{color:var(--gold);font-weight:600}
 .facts .tel{white-space:nowrap}
@@ -82,6 +93,7 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
         <div class="ev">
           <h1 class="k">Comida cóctel de Navidad</h1>
           <div class="d">26 de diciembre</div>
+          <div class="cd" id="cd" hidden></div>
           <div class="b">Barra libre de <span>14–17 h</span> <span>(3 h)</span></div>
           <div class="s">Cerveza, vinos o refrescos</div>
         </div>
@@ -112,15 +124,21 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
   <div class="wrap grid">
     <section class="card" aria-labelledby="f-h">
       <h2 id="f-h">¿Vienes?</h2>
-      <p class="sub">Apúntate con tu nombre y cuántos venís en total (tú incluido).</p>
+      <p class="sub">Apúntate con tu nombre y dinos si vienes o no, para que todos sepamos cuántos somos.</p>
       <form id="f" autocomplete="off">
+        <div class="seg" role="radiogroup" aria-label="Asistencia">
+          <input type="radio" name="estado" id="e-si" value="si" checked><label for="e-si">¡Voy!</label>
+          <input type="radio" name="estado" id="e-no" value="no"><label for="e-no">No puedo ir</label>
+        </div>
         <label for="nombre">Nombre</label>
         <input id="nombre" maxlength="60" required placeholder="Ej.: Ana y Pablo">
-        <label for="personas">Número de personas</label>
+        <div id="num-wrap">
+        <label for="personas">¿Cuántos venís? (tú incluido)</label>
         <div class="num">
           <button type="button" id="menos" aria-label="Una persona menos">−</button>
           <input id="personas" type="number" min="1" max="30" value="1" inputmode="numeric">
           <button type="button" id="mas" aria-label="Una persona más">+</button>
+        </div>
         </div>
         <label for="nota">Comentario (opcional)</label>
         <input id="nota" maxlength="100" placeholder="Ej.: llegamos a las 15 h">
@@ -136,6 +154,10 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
         <span class="t" id="tt">personas<small>apuntadas en 0 grupos</small></span>
       </div>
       <ul class="list" id="list"><li class="empty" id="loading">Cargando la lista…</li></ul>
+      <div id="no-box" hidden>
+        <h3 class="no-h">No pueden ir <span id="no-n"></span></h3>
+        <ul class="list no" id="list-no"></ul>
+      </div>
       <p class="note">Puedes borrar lo que tú hayas apuntado. Si te equivocas, bórralo y vuelve a apuntarte.</p>
     </section>
   </div>
@@ -153,20 +175,41 @@ const clamp = v => Math.max(1, Math.min(30, parseInt(v, 10) || 1));
 $('menos').onclick = () => per.value = clamp(per.value) - 1 || 1;
 $('mas').onclick = () => per.value = clamp(+per.value + 1);
 
+const numWrap = $('num-wrap');
+const syncEstado = () => { numWrap.hidden = $('e-no').checked; go.textContent = $('e-no').checked ? 'Avisar que no voy' : 'Apuntarme'; };
+$('e-si').onchange = $('e-no').onchange = syncEstado;
+
+{
+  const ev = new Date(2026, 11, 26, 14, 0), now = new Date();
+  const days = Math.ceil((new Date(2026, 11, 26) - new Date(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+  const cd = $('cd');
+  if (days > 1) cd.textContent = 'Faltan ' + days + ' días';
+  else if (days === 1) cd.textContent = '¡Es mañana!';
+  else if (days === 0 && now < new Date(2026, 11, 26, 17, 0)) cd.textContent = '¡Es hoy a las 14 h!';
+  cd.hidden = !cd.textContent;
+}
+
 function render(){
-  const total = rows.reduce((s, r) => s + (Number(r.personas) || 0), 0);
+  const si = rows.filter(r => r.estado !== 'no'), no = rows.filter(r => r.estado === 'no');
+  const total = si.reduce((s, r) => s + (Number(r.personas) || 0), 0);
   $('total').textContent = total;
-  $('tt').firstChild.textContent = total === 1 ? 'persona' : 'personas';
-  $('tt').lastChild.textContent = 'apuntadas en ' + rows.length + (rows.length === 1 ? ' grupo' : ' grupos');
-  list.textContent = '';
-  if (!rows.length){
-    const li = document.createElement('li'); li.className = 'empty';
-    li.textContent = 'Aún no hay nadie apuntado. ¡Sé el primero!';
-    list.append(li); return;
+  $('tt').firstChild.textContent = total === 1 ? 'persona van' : 'personas van';
+  $('tt').lastChild.textContent = si.length + (si.length === 1 ? ' grupo apuntado' : ' grupos apuntados') + (no.length ? ' · ' + no.length + ' no pueden' : '');
+  fill(list, si, 'Aún no hay nadie apuntado. ¡Sé el primero!');
+  $('no-box').hidden = !no.length;
+  $('no-n').textContent = '(' + no.length + ')';
+  fill($('list-no'), no, '');
+}
+
+function fill(ul, items, emptyText){
+  ul.textContent = '';
+  if (!items.length){
+    if (emptyText){ const li = document.createElement('li'); li.className = 'empty'; li.textContent = emptyText; ul.append(li); }
+    return;
   }
-  for (const r of rows){
+  for (const r of items){
     const li = document.createElement('li');
-    const p = document.createElement('span'); p.className = 'p'; p.textContent = Number(r.personas) || 0;
+    const p = document.createElement('span'); p.className = 'p'; p.textContent = r.estado === 'no' ? '✕' : (Number(r.personas) || 0);
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(r.nombre || '');
     if (r.nota){ const nt = document.createElement('span'); nt.className = 'nt'; nt.textContent = String(r.nota); nm.append(nt); }
     li.append(p, nm);
@@ -179,7 +222,7 @@ function render(){
       };
       li.append(b);
     } else li.append(document.createElement('span'));
-    list.append(li);
+    ul.append(li);
   }
 }
 
@@ -201,14 +244,15 @@ const timer = setTimeout(() => {
 
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
-  const nombre = $('nombre').value.trim(), personas = clamp(per.value), nota = $('nota').value.trim();
+  const estado = $('e-no').checked ? 'no' : 'si';
+  const nombre = $('nombre').value.trim(), personas = estado === 'no' ? 0 : clamp(per.value), nota = $('nota').value.trim();
   if (!nombre){ say('Pon tu nombre, porfa.', true); return; }
   if (!db){ say('La lista no está disponible ahora mismo.', true); return; }
   go.disabled = true; say('Guardando…');
   try {
-    await db.collection('asistentes').add({ nombre, personas, nota, ts: Date.now(), by: me || '' });
-    $('f').reset(); per.value = 1;
-    say('¡Apuntado! ' + nombre + ' (' + personas + (personas === 1 ? ' persona' : ' personas') + ').');
+    await db.collection('asistentes').add({ nombre, personas, estado, nota, ts: Date.now(), by: me || '' });
+    $('f').reset(); per.value = 1; syncEstado();
+    say(estado === 'no' ? 'Anotado, ' + nombre + '. ¡Otra vez será!' : '¡Apuntado! ' + nombre + ' (' + personas + (personas === 1 ? ' persona' : ' personas') + ').');
   } catch(err){
     say(err && err.code === 'not_granted' ? 'Tu acceso es solo de lectura: pide al organizador que te dé permiso para apuntarte.' : 'No se pudo guardar. Inténtalo de nuevo.', true);
   } finally { go.disabled = false; }
