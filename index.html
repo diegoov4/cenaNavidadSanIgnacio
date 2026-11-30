@@ -176,7 +176,7 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
         <h3 class="no-h">No pueden ir <span id="no-n"></span></h3>
         <ul class="list no" id="list-no"></ul>
       </div>
-      <p class="note">Puedes borrar lo que tú hayas apuntado. Si te equivocas, bórralo y vuelve a apuntarte.</p>
+      <p class="note">¿Te has equivocado al apuntarte? Avisa al organizador y lo corrige.</p>
     </section>
   </div>
 </main>
@@ -231,15 +231,7 @@ function fill(ul, items, emptyText){
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(r.nombre || '');
     if (r.nota){ const nt = document.createElement('span'); nt.className = 'nt'; nt.textContent = String(r.nota); nm.append(nt); }
     li.append(p, nm);
-    if (db && (owner || (me && r.by === me))){
-      const b = document.createElement('button'); b.className = 'del'; b.type = 'button'; b.textContent = 'Borrar';
-      b.onclick = async () => {
-        b.disabled = true;
-        try { await db.collection('asistentes').doc(r.id).delete(); }
-        catch(e){ b.disabled = false; say('No se pudo borrar. Inténtalo de nuevo.', true); }
-      };
-      li.append(b);
-    } else li.append(document.createElement('span'));
+    li.append(document.createElement('span'));
     ul.append(li);
   }
 }
