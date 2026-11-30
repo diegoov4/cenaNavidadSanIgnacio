@@ -1,0 +1,198 @@
+<title>Comida Navidad Cachimba</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Oswald:wght@400;500;600;700&family=Satisfy&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion: a warm tavern Christmas poster
+   IDEA the sidrería's own Christmas poster, turned into a sign-up sheet pinned to the bar
+   PICTURE the painted cider icon framed like a sign, over dark wood with garland lights
+   COLOUR dark wood ground, cream ink, gold, holly red and bottle green
+   TYPE UnifrakturMaguntia + Satisfy for the name, Oswald for poster caps and text
+   LAYOUT laptop: sign + info left, sign-up and list right; phone: sign, info, form, list */
+:root{color-scheme:dark;--bg:#1c120b;--wood:#2a1b10;--panel:#2f2014;--edge:#5a3f22;--ink:#f6ecd9;--soft:#cdb99a;--gold:#e6bf6a;--red:#c8312a;--green:#2f8a3a}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 Oswald,"Arial Narrow",sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.hero{background:linear-gradient(180deg,rgba(20,12,7,.55),rgba(28,18,11,.96) 92%),url(img/cartel.jpg) center 42%/cover no-repeat;padding-block:28px 40px;border-bottom:3px solid var(--edge)}
+.lights{height:22px;margin:0 0 18px;background:radial-gradient(circle at 12px 11px,#ffd36b 0 4px,transparent 5px) 0 0/48px 22px,radial-gradient(circle at 36px 11px,#e8473c 0 4px,transparent 5px) 0 0/48px 22px;filter:drop-shadow(0 0 6px #ffcc6688)}
+.wrap{max-width:1180px;margin:0 auto}
+.top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.sign{background:#e9e2d6;border:10px solid #5b3a1e;border-radius:6px;box-shadow:0 0 0 2px #2b190b,0 16px 40px #0009;transform:rotate(-1.2deg)}
+.sign img{display:block;width:100%;height:auto}
+h1{margin:0;line-height:.95;font-weight:400}
+.h-s{display:block;font-family:UnifrakturMaguntia,serif;font-size:clamp(56px,9vw,104px);color:var(--ink);text-shadow:0 3px 0 #000,0 0 18px #0008}
+.h-c{display:block;font-family:Satisfy,cursive;font-size:clamp(34px,5vw,54px);color:var(--gold);margin-top:4px;text-shadow:0 2px 0 #000}
+.ev{margin-top:22px;text-transform:uppercase}
+.ev .k{font-size:clamp(22px,2.6vw,30px);font-weight:600;letter-spacing:.01em}
+.ev .d{font-size:clamp(40px,6vw,64px);font-weight:700;color:var(--gold);line-height:1.05}
+.ev .b{font-size:clamp(20px,2.3vw,27px);font-weight:600;color:var(--gold);margin-top:6px}
+.ev .b span{white-space:nowrap}
+.ev .s{font-size:18px;color:var(--soft);display:flex;align-items:center;gap:10px}
+.ev .s::before,.ev .s::after{content:"";height:1px;width:34px;background:var(--gold)}
+.ev .s::before{display:none}
+.facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-size:18px;text-transform:uppercase}
+.facts b{color:var(--gold);font-weight:600}
+.facts .tel{white-space:nowrap}
+main{padding-block:36px 56px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:22px}
+.card h2{margin:0 0 4px;font-size:26px;font-weight:600;text-transform:uppercase;color:var(--gold)}
+.card p.sub{margin:0 0 16px;color:var(--soft);font-size:16px}
+label{display:block;font-size:15px;color:var(--soft);margin:12px 0 5px}
+input,textarea{width:100%;font:16px Oswald,sans-serif;color:var(--ink);background:#1d130b;border:1px solid var(--edge);border-radius:8px;padding:11px 12px}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px}
+.num{display:flex;align-items:center;gap:8px}
+.num input{text-align:center;width:80px;font-size:20px}
+.num button{width:44px;height:44px;font-size:22px;border-radius:8px;border:1px solid var(--edge);background:#3a2817;color:var(--ink);cursor:pointer}
+.go{margin-top:18px;width:100%;min-height:50px;border:0;border-radius:10px;background:var(--green);color:#fff;font:600 20px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;cursor:pointer}
+.go:hover{filter:brightness(1.1)}
+.go:disabled{opacity:.6;cursor:default}
+.msg{min-height:22px;margin-top:10px;font-size:15px;color:var(--gold)}
+.msg.err{color:#ff8a7a}
+.tally{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.tally .n{font-size:clamp(56px,8vw,84px);font-weight:700;line-height:1;color:var(--gold);font-variant-numeric:tabular-nums}
+.tally .t{font-size:20px;text-transform:uppercase}
+.tally .t small{display:block;font-size:15px;color:var(--soft);text-transform:none}
+ul.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--edge)}
+.list li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 2px;border-bottom:1px solid var(--edge)}
+.list .p{min-width:44px;height:44px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:700;font-size:18px;font-variant-numeric:tabular-nums}
+.list .nm{font-size:19px;overflow-wrap:anywhere}
+.list .nt{display:block;font-size:14px;color:var(--soft)}
+.del{background:none;border:1px solid var(--edge);color:var(--soft);border-radius:8px;padding:6px 10px;font:14px Oswald,sans-serif;cursor:pointer;min-height:36px}
+.del:hover{color:#ff8a7a;border-color:#ff8a7a}
+.empty{padding:26px 6px;color:var(--soft);text-align:center;border-bottom:1px solid var(--edge)}
+.note{margin-top:14px;font-size:14px;color:var(--soft)}
+footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
+@media(max-width:820px){.top,.grid{grid-template-columns:minmax(0,1fr)}.sign{max-width:460px}}
+@media(prefers-reduced-motion:no-preference){.lights{animation:tw 2.4s steps(2) infinite}@keyframes tw{50%{filter:drop-shadow(0 0 2px #ffcc6644) brightness(.75)}}}
+</style>
+
+<header class="hero band">
+  <div class="wrap">
+    <div class="lights" aria-hidden="true"></div>
+    <div class="top">
+      <div class="sign"><img src="img/icono.jpg" alt="Cuadro de la sidrería: botella de sidra escanciando en un vaso junto al mapa de Asturias"></div>
+      <div>
+        <h1><span class="h-s">Sidrería</span><span class="h-c">La Cachimba</span></h1>
+        <div class="ev">
+          <div class="k">Comida cóctel de Navidad</div>
+          <div class="d">26 de diciembre</div>
+          <div class="b">Barra libre de <span>14–17 h</span> <span>(3 h)</span></div>
+          <div class="s">Cerveza, vinos o refrescos</div>
+        </div>
+        <div class="facts">
+          <div><b>DJ</b> Toni &amp; <b>DJ</b> Calailla</div>
+          <div><b>Contacto:</b> Javi Kasas <a class="tel" href="tel:+34645763139" style="color:inherit">+34 645 76 31 39</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="band">
+  <div class="wrap grid">
+    <section class="card" aria-labelledby="f-h">
+      <h2 id="f-h">¿Vienes?</h2>
+      <p class="sub">Apúntate con tu nombre y cuántos venís en total (tú incluido).</p>
+      <form id="f" autocomplete="off">
+        <label for="nombre">Nombre</label>
+        <input id="nombre" maxlength="60" required placeholder="Ej.: Ana y Pablo">
+        <label for="personas">Número de personas</label>
+        <div class="num">
+          <button type="button" id="menos" aria-label="Una persona menos">−</button>
+          <input id="personas" type="number" min="1" max="30" value="1" inputmode="numeric">
+          <button type="button" id="mas" aria-label="Una persona más">+</button>
+        </div>
+        <label for="nota">Comentario (opcional)</label>
+        <input id="nota" maxlength="100" placeholder="Ej.: llegamos a las 15 h">
+        <button class="go" id="go" type="submit">Apuntarme</button>
+        <div class="msg" id="msg" role="status"></div>
+      </form>
+    </section>
+
+    <section class="card" aria-labelledby="l-h">
+      <h2 id="l-h">Quién va</h2>
+      <div class="tally">
+        <span class="n" id="total">0</span>
+        <span class="t" id="tt">personas<small>apuntadas en 0 grupos</small></span>
+      </div>
+      <ul class="list" id="list"><li class="empty" id="loading">Cargando la lista…</li></ul>
+      <p class="note">Puedes borrar lo que tú hayas apuntado. Si te equivocas, bórralo y vuelve a apuntarte.</p>
+    </section>
+  </div>
+</main>
+<footer class="band">¡Nos vemos en La Cachimba! · ¡Felices fiestas!</footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const list = $('list'), msg = $('msg'), go = $('go'), per = $('personas');
+let db = null, me = null, owner = false, rows = [];
+
+const say = (t, err) => { msg.textContent = t; msg.className = 'msg' + (err ? ' err' : ''); };
+const clamp = v => Math.max(1, Math.min(30, parseInt(v, 10) || 1));
+$('menos').onclick = () => per.value = clamp(per.value) - 1 || 1;
+$('mas').onclick = () => per.value = clamp(+per.value + 1);
+
+function render(){
+  const total = rows.reduce((s, r) => s + (Number(r.personas) || 0), 0);
+  $('total').textContent = total;
+  $('tt').firstChild.textContent = total === 1 ? 'persona' : 'personas';
+  $('tt').lastChild.textContent = 'apuntadas en ' + rows.length + (rows.length === 1 ? ' grupo' : ' grupos');
+  list.textContent = '';
+  if (!rows.length){
+    const li = document.createElement('li'); li.className = 'empty';
+    li.textContent = 'Aún no hay nadie apuntado. ¡Sé el primero!';
+    list.append(li); return;
+  }
+  for (const r of rows){
+    const li = document.createElement('li');
+    const p = document.createElement('span'); p.className = 'p'; p.textContent = Number(r.personas) || 0;
+    const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(r.nombre || '');
+    if (r.nota){ const nt = document.createElement('span'); nt.className = 'nt'; nt.textContent = String(r.nota); nm.append(nt); }
+    li.append(p, nm);
+    if (db && (owner || (me && r.by === me))){
+      const b = document.createElement('button'); b.className = 'del'; b.type = 'button'; b.textContent = 'Borrar';
+      b.onclick = async () => {
+        b.disabled = true;
+        try { await db.collection('asistentes').doc(r.id).delete(); }
+        catch(e){ b.disabled = false; say('No se pudo borrar. Inténtalo de nuevo.', true); }
+      };
+      li.append(b);
+    } else li.append(document.createElement('span'));
+    list.append(li);
+  }
+}
+
+const timer = setTimeout(() => {
+  if (!db){ $('loading').textContent = 'No se pudo cargar la lista. Abre la página con tu cuenta de Claude para verla y apuntarte.'; go.disabled = true; }
+}, 10000);
+
+(async () => {
+  db = await claude.use('db');
+  if (!db){ clearTimeout(timer); $('loading').textContent = 'No se pudo cargar la lista. Abre la página con tu cuenta de Claude para verla y apuntarte.'; go.disabled = true; return; }
+  const user = await claude.use('user');
+  try { me = user ? await user.id() : null; owner = user ? await user.isOwner() : false; } catch(e){}
+  db.collection('asistentes').orderBy('ts', 'asc').onSnapshot(snap => {
+    clearTimeout(timer);
+    rows = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+    render();
+  }, () => { clearTimeout(timer); $('loading') && ($('loading').textContent = 'No se pudo cargar la lista.'); });
+})();
+
+$('f').addEventListener('submit', async e => {
+  e.preventDefault();
+  const nombre = $('nombre').value.trim(), personas = clamp(per.value), nota = $('nota').value.trim();
+  if (!nombre){ say('Pon tu nombre, porfa.', true); return; }
+  if (!db){ say('La lista no está disponible ahora mismo.', true); return; }
+  go.disabled = true; say('Guardando…');
+  try {
+    await db.collection('asistentes').add({ nombre, personas, nota, ts: Date.now(), by: me || '' });
+    $('f').reset(); per.value = 1;
+    say('¡Apuntado! ' + nombre + ' (' + personas + (personas === 1 ? ' persona' : ' personas') + ').');
+  } catch(err){
+    say(err && err.code === 'not_granted' ? 'Tu acceso es solo de lectura: pide al organizador que te dé permiso para apuntarte.' : 'No se pudo guardar. Inténtalo de nuevo.', true);
+  } finally { go.disabled = false; }
+});
+}
+</script>
