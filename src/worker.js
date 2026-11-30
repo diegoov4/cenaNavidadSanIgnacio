@@ -1,11 +1,30 @@
 // Worker de la comida de Navidad en La Cachimba.
-// Sirve la web (carpeta public/) y una API pequeña para la lista de asistentes,
+// Sirve la web (carpeta public/, empaquetada en el Worker) y una API pequeña para la lista de asistentes,
 // guardada en una base de datos D1 (binding DB). La tabla se crea sola.
 //
 //   GET    /api/asistentes        -> lista completa
 //   POST   /api/asistentes        -> añade una entrada {nombre, personas, estado, nota}
 //   DELETE /api/asistentes/:id    -> borra una entrada (solo con ADMIN_TOKEN)
 //   PATCH  /api/asistentes/:id    -> corrige una entrada (solo con ADMIN_TOKEN)
+
+import html from "../public/index.html";
+import icono from "../public/img/icono.jpg";
+import fondo from "../public/img/fondo.jpg";
+
+const FILES = {
+  "/": [html, "text/html; charset=utf-8", "public, max-age=300"],
+  "/index.html": [html, "text/html; charset=utf-8", "public, max-age=300"],
+  "/img/icono.jpg": [icono, "image/jpeg", "public, max-age=86400"],
+  "/img/fondo.jpg": [fondo, "image/jpeg", "public, max-age=86400"],
+};
+
+function serveStatic(request, url) {
+  const f = FILES[url.pathname];
+  if (!f || (request.method !== "GET" && request.method !== "HEAD")) {
+    return new Response("No encontrado", { status: 404, headers: { "content-type": "text/plain; charset=utf-8" } });
+  }
+  return new Response(request.method === "HEAD" ? null : f[0], { headers: { "content-type": f[1], "cache-control": f[2] } });
+}
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -53,7 +72,7 @@ async function readBody(request) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
+    if (!url.pathname.startsWith("/api/")) return serveStatic(request, url);
 
     const m = url.pathname.match(/^\/api\/asistentes(?:\/([\w-]{1,64}))?\/?$/);
     if (!m) return json({ error: "No encontrado" }, 404);

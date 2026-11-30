@@ -3,27 +3,24 @@
 Web de la comida cóctel de Navidad del 26 de diciembre, con una lista compartida
 de quién va y quién no. Funciona como un **Cloudflare Worker**:
 
-- `public/`: la web (HTML e imágenes).
+**Publicado:** Worker `cena-navidad-cachimba` →
+https://cena-navidad-cachimba.diego-ov4.workers.dev (base de datos D1 `cena-navidad-cachimba`).
+
+- `public/`: la web (HTML e imágenes). Va empaquetada dentro del Worker.
 - `src/worker.js`: la API de la lista. Guarda los datos en una base de datos **D1**
   (binding `DB`). La tabla `asistentes` se crea sola la primera vez.
 - `wrangler.jsonc`: la configuración del Worker.
 - `artifact/`: la versión que se publicó en claude.ai (no hace falta para el Worker).
 
-## Publicarlo en Cloudflare (desde el navegador)
+## Volver a desplegar
 
-1. En el panel de Cloudflare entra en **Workers & Pages → Create → Import a repository**.
-2. Conecta GitHub y elige este repositorio y la rama `ccr-c2415849-by726t`
-   (o `main`, si la fusionas).
-3. Deja los valores por defecto: comando de despliegue `npx wrangler deploy`,
-   directorio raíz `/`. Pulsa **Deploy**.
-4. Cuando termine tendrás una dirección `cena-navidad-cachimba.<tu-cuenta>.workers.dev`.
+```sh
+npm install
+npx wrangler deploy
+```
 
-La base de datos D1 `cena-navidad-cachimba` se crea sola en ese primer despliegue
-(no lleva `database_id` en `wrangler.jsonc`). Si prefieres usar una D1 que ya tengas,
-pon su `database_id` en `wrangler.jsonc` antes de desplegar.
-
-Cada vez que se suba un cambio a esa rama, Cloudflare vuelve a desplegar solo.
-La lista no se pierde al desplegar.
+La lista está en la D1 `cena-navidad-cachimba` (su `database_id` está en
+`wrangler.jsonc`), así que no se pierde al desplegar.
 
 ## Ponerle tu dominio
 

@@ -3,15 +3,21 @@
   "name": "cena-navidad-cachimba",
   "main": "src/worker.js",
   "compatibility_date": "2025-11-01",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS",
-    "run_worker_first": ["/api/*"]
-  },
-  // Base de datos D1 de la lista. Sin "database_id", Wrangler la crea sola en el
-  // primer despliegue. Si ya tienes una D1 creada, añade aquí su "database_id".
-  "d1_databases": [
-    { "binding": "DB", "database_name": "cena-navidad-cachimba" }
+  // La web (public/) va empaquetada dentro del propio Worker: el HTML como texto
+  // y las imágenes como datos binarios.
+  "rules": [
+    { "type": "Text", "globs": ["**/*.html"], "fallthrough": true },
+    { "type": "Data", "globs": ["**/*.jpg"], "fallthrough": true }
   ],
+  // Base de datos D1 de la lista de asistentes.
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cena-navidad-cachimba",
+      "database_id": "9ad07ebb-b198-4fa3-81c2-e01983095492"
+    }
+  ],
+  "workers_dev": true,
+  "preview_urls": false,
   "observability": { "enabled": true }
 }
