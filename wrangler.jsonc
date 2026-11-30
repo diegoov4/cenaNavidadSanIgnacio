@@ -1,0 +1,16 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "cena-navidad-cachimba",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-11-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "LISTA", "class_name": "Lista" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lista"] }],
+  "observability": { "enabled": true }
+}
