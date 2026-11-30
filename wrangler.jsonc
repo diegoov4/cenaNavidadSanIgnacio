@@ -8,9 +8,10 @@
     "binding": "ASSETS",
     "run_worker_first": ["/api/*"]
   },
-  "durable_objects": {
-    "bindings": [{ "name": "LISTA", "class_name": "Lista" }]
-  },
-  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lista"] }],
+  // Base de datos D1 de la lista. Sin "database_id", Wrangler la crea sola en el
+  // primer despliegue. Si ya tienes una D1 creada, añade aquí su "database_id".
+  "d1_databases": [
+    { "binding": "DB", "database_name": "cena-navidad-cachimba" }
+  ],
   "observability": { "enabled": true }
 }

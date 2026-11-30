@@ -4,8 +4,8 @@ Web de la comida cóctel de Navidad del 26 de diciembre, con una lista compartid
 de quién va y quién no. Funciona como un **Cloudflare Worker**:
 
 - `public/`: la web (HTML e imágenes).
-- `src/worker.js`: la API de la lista. Guarda los datos en un Durable Object con SQLite,
-  así que no hay que crear ninguna base de datos a mano.
+- `src/worker.js`: la API de la lista. Guarda los datos en una base de datos **D1**
+  (binding `DB`). La tabla `asistentes` se crea sola la primera vez.
 - `wrangler.jsonc`: la configuración del Worker.
 - `artifact/`: la versión que se publicó en claude.ai (no hace falta para el Worker).
 
@@ -18,6 +18,10 @@ de quién va y quién no. Funciona como un **Cloudflare Worker**:
    directorio raíz `/`. Pulsa **Deploy**.
 4. Cuando termine tendrás una dirección `cena-navidad-cachimba.<tu-cuenta>.workers.dev`.
 
+La base de datos D1 `cena-navidad-cachimba` se crea sola en ese primer despliegue
+(no lleva `database_id` en `wrangler.jsonc`). Si prefieres usar una D1 que ya tengas,
+pon su `database_id` en `wrangler.jsonc` antes de desplegar.
+
 Cada vez que se suba un cambio a esa rama, Cloudflare vuelve a desplegar solo.
 La lista no se pierde al desplegar.
 
@@ -29,9 +33,18 @@ Tu dominio tiene que estar añadido a la misma cuenta de Cloudflare.
 2. Escribe el dominio o subdominio, por ejemplo `navidad.tudominio.com`, y confirma.
    Cloudflare crea el registro DNS y el certificado HTTPS solo, en unos minutos.
 
-## Borrar o corregir a alguien (opcional)
+## Ver, borrar o corregir a alguien
 
-La web no tiene botón de borrar. Para poder hacerlo tú:
+La web no tiene botón de borrar. Lo más fácil es la consola de D1:
+**Storage & Databases → D1 → cena-navidad-cachimba → Console**.
+
+```sql
+SELECT id, nombre, personas, estado, nota FROM asistentes ORDER BY ts;
+DELETE FROM asistentes WHERE nombre = 'Luis';
+UPDATE asistentes SET personas = 3 WHERE nombre = 'Ana y Pablo';
+```
+
+También se puede por la API, configurando antes una contraseña:
 
 1. En el Worker, ve a **Settings → Variables and Secrets → Add**, tipo **Secret**,
    nombre `ADMIN_TOKEN` y una contraseña larga que solo sepas tú.

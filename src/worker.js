@@ -1,13 +1,11 @@
 // Worker de la comida de Navidad en La Cachimba.
 // Sirve la web (carpeta public/) y una API pequeña para la lista de asistentes,
-// guardada en un Durable Object con SQLite (no hace falta crear ninguna base de datos).
+// guardada en una base de datos D1 (binding DB). La tabla se crea sola.
 //
 //   GET    /api/asistentes        -> lista completa
 //   POST   /api/asistentes        -> añade una entrada {nombre, personas, estado, nota}
 //   DELETE /api/asistentes/:id    -> borra una entrada (solo con ADMIN_TOKEN)
 //   PATCH  /api/asistentes/:id    -> corrige una entrada (solo con ADMIN_TOKEN)
-
-import { DurableObject } from "cloudflare:workers";
 
 const json = (data, status = 200) =>
   new Response(JSON.stringify(data), {
@@ -26,45 +24,20 @@ function clean(body) {
   return { nombre, personas, estado, nota };
 }
 
-export class Lista extends DurableObject {
-  constructor(ctx, env) {
-    super(ctx, env);
-    this.sql = ctx.storage.sql;
-    this.sql.exec(`CREATE TABLE IF NOT EXISTS asistentes (
+let ready = null;
+function ensureTable(db) {
+  ready ??= db
+    .prepare(`CREATE TABLE IF NOT EXISTS asistentes (
       id TEXT PRIMARY KEY,
       nombre TEXT NOT NULL,
       personas INTEGER NOT NULL,
       estado TEXT NOT NULL,
       nota TEXT NOT NULL DEFAULT '',
       ts INTEGER NOT NULL
-    )`);
-  }
-
-  list() {
-    return this.sql.exec("SELECT id, nombre, personas, estado, nota, ts FROM asistentes ORDER BY ts ASC").toArray();
-  }
-
-  add(entry) {
-    const count = this.sql.exec("SELECT COUNT(*) AS n FROM asistentes").one().n;
-    if (count >= 500) return { error: "La lista está llena." };
-    const row = { id: crypto.randomUUID(), ...entry, ts: Date.now() };
-    this.sql.exec(
-      "INSERT INTO asistentes (id, nombre, personas, estado, nota, ts) VALUES (?, ?, ?, ?, ?, ?)",
-      row.id, row.nombre, row.personas, row.estado, row.nota, row.ts,
-    );
-    return { row };
-  }
-
-  remove(id) {
-    return this.sql.exec("DELETE FROM asistentes WHERE id = ?", id).rowsWritten > 0;
-  }
-
-  edit(id, entry) {
-    return this.sql.exec(
-      "UPDATE asistentes SET nombre = ?, personas = ?, estado = ?, nota = ? WHERE id = ?",
-      entry.nombre, entry.personas, entry.estado, entry.nota, id,
-    ).rowsWritten > 0;
-  }
+    )`)
+    .run()
+    .catch((e) => { ready = null; throw e; });
+  return ready;
 }
 
 function isAdmin(request, env) {
@@ -73,37 +46,66 @@ function isAdmin(request, env) {
   return request.headers.get("authorization") === `Bearer ${token}`;
 }
 
+async function readBody(request) {
+  try { return (await request.json()) || {}; } catch { return null; }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return env.ASSETS.fetch(request);
 
-    const lista = env.LISTA.get(env.LISTA.idFromName("navidad-2026"));
     const m = url.pathname.match(/^\/api\/asistentes(?:\/([\w-]{1,64}))?\/?$/);
     if (!m) return json({ error: "No encontrado" }, 404);
     const id = m[1];
+    const db = env.DB;
 
-    if (!id && request.method === "GET") return json(await lista.list());
+    try {
+      await ensureTable(db);
 
-    if (!id && request.method === "POST") {
-      let body;
-      try { body = await request.json(); } catch { return json({ error: "Datos no válidos." }, 400); }
-      const entry = clean(body || {});
-      if (!entry.nombre) return json({ error: "Pon tu nombre, porfa." }, 400);
-      const res = await lista.add(entry);
-      return res.error ? json(res, 409) : json(res.row, 201);
+      if (!id && request.method === "GET") {
+        const { results } = await db
+          .prepare("SELECT id, nombre, personas, estado, nota, ts FROM asistentes ORDER BY ts ASC")
+          .all();
+        return json(results);
+      }
+
+      if (!id && request.method === "POST") {
+        const body = await readBody(request);
+        if (!body) return json({ error: "Datos no válidos." }, 400);
+        const e = clean(body);
+        if (!e.nombre) return json({ error: "Pon tu nombre, porfa." }, 400);
+        const { n } = await db.prepare("SELECT COUNT(*) AS n FROM asistentes").first();
+        if (n >= 500) return json({ error: "La lista está llena." }, 409);
+        const row = { id: crypto.randomUUID(), ...e, ts: Date.now() };
+        await db
+          .prepare("INSERT INTO asistentes (id, nombre, personas, estado, nota, ts) VALUES (?, ?, ?, ?, ?, ?)")
+          .bind(row.id, row.nombre, row.personas, row.estado, row.nota, row.ts)
+          .run();
+        return json(row, 201);
+      }
+
+      if (id && (request.method === "DELETE" || request.method === "PATCH")) {
+        if (!isAdmin(request, env)) return json({ error: "No autorizado." }, 401);
+        if (request.method === "DELETE") {
+          const r = await db.prepare("DELETE FROM asistentes WHERE id = ?").bind(id).run();
+          return r.meta.changes ? json({ ok: true }) : json({ error: "No existe." }, 404);
+        }
+        const body = await readBody(request);
+        if (!body) return json({ error: "Datos no válidos." }, 400);
+        const e = clean(body);
+        if (!e.nombre) return json({ error: "Falta el nombre." }, 400);
+        const r = await db
+          .prepare("UPDATE asistentes SET nombre = ?, personas = ?, estado = ?, nota = ? WHERE id = ?")
+          .bind(e.nombre, e.personas, e.estado, e.nota, id)
+          .run();
+        return r.meta.changes ? json({ ok: true }) : json({ error: "No existe." }, 404);
+      }
+
+      return json({ error: "Método no permitido." }, 405);
+    } catch (err) {
+      console.error(err);
+      return json({ error: "No se pudo guardar. Inténtalo de nuevo." }, 500);
     }
-
-    if (id && (request.method === "DELETE" || request.method === "PATCH")) {
-      if (!isAdmin(request, env)) return json({ error: "No autorizado." }, 401);
-      if (request.method === "DELETE") return (await lista.remove(id)) ? json({ ok: true }) : json({ error: "No existe." }, 404);
-      let body;
-      try { body = await request.json(); } catch { return json({ error: "Datos no válidos." }, 400); }
-      const entry = clean(body || {});
-      if (!entry.nombre) return json({ error: "Falta el nombre." }, 400);
-      return (await lista.edit(id, entry)) ? json({ ok: true }) : json({ error: "No existe." }, 404);
-    }
-
-    return json({ error: "Método no permitido." }, 405);
   },
 };
