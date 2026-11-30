@@ -30,6 +30,12 @@ h1{margin:0;line-height:.95;font-weight:400}
 .ev .s{font-size:18px;color:var(--soft);display:flex;align-items:center;gap:10px}
 .ev .s::before,.ev .s::after{content:"";height:1px;width:34px;background:var(--gold)}
 .ev .s::before{display:none}
+.ev .k{margin:0;line-height:1.2}
+.dj{display:flex;align-items:center;gap:16px;margin-top:20px;padding:12px 18px 12px 12px;border:1px solid var(--edge);border-radius:12px;background:rgba(28,18,11,.7);width:fit-content;max-width:100%}
+.dj svg{width:64px;height:64px;flex:none;filter:drop-shadow(0 0 8px #e6bf6a55)}
+.dj .am{display:block;font-size:15px;color:var(--soft);text-transform:uppercase;letter-spacing:.02em}
+.dj .nm{display:block;font-size:clamp(22px,2.6vw,28px);font-weight:600;text-transform:uppercase;line-height:1.15}
+.dj b{color:var(--gold);font-weight:600}
 .facts{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:16px;font-size:18px;text-transform:uppercase}
 .facts b{color:var(--gold);font-weight:600}
 .facts .tel{white-space:nowrap}
@@ -73,15 +79,28 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
     <div class="top">
       <div class="sign"><img src="img/icono.jpg" alt="Cuadro de la sidrería: botella de sidra escanciando en un vaso junto al mapa de Asturias"></div>
       <div>
-        <h1><span class="h-s">Sidrería</span><span class="h-c">La Cachimba</span></h1>
         <div class="ev">
-          <div class="k">Comida cóctel de Navidad</div>
+          <h1 class="k">Comida cóctel de Navidad</h1>
           <div class="d">26 de diciembre</div>
           <div class="b">Barra libre de <span>14–17 h</span> <span>(3 h)</span></div>
           <div class="s">Cerveza, vinos o refrescos</div>
         </div>
+        <div class="dj">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <circle cx="32" cy="17" r="9" fill="var(--gold)"/>
+            <path d="M20 20a12 12 0 0 1 24 0" fill="none" stroke="var(--ink)" stroke-width="3.5" stroke-linecap="round"/>
+            <rect x="17" y="17" width="6" height="10" rx="3" fill="var(--ink)"/>
+            <rect x="41" y="17" width="6" height="10" rx="3" fill="var(--ink)"/>
+            <path d="M18 40c2-8 8-11 14-11s12 3 14 11z" fill="var(--gold)"/>
+            <rect x="4" y="40" width="56" height="14" rx="3" fill="var(--gold)"/>
+            <circle cx="17" cy="47" r="4.5" fill="var(--bg)"/><circle cx="17" cy="47" r="1.3" fill="var(--gold)"/>
+            <circle cx="47" cy="47" r="4.5" fill="var(--bg)"/><circle cx="47" cy="47" r="1.3" fill="var(--gold)"/>
+            <rect x="28" y="44" width="8" height="2.4" rx="1" fill="var(--bg)"/><rect x="28" y="48.5" width="8" height="2.4" rx="1" fill="var(--bg)"/>
+            <rect x="8" y="56" width="48" height="3" rx="1.5" fill="var(--gold)" opacity=".6"/>
+          </svg>
+          <div><span class="am">Amenizarán la fiesta</span><span class="nm"><b>DJ</b> Toni &amp; <b>DJ</b> Calailla</span></div>
+        </div>
         <div class="facts">
-          <div><b>DJ</b> Toni &amp; <b>DJ</b> Calailla</div>
           <div><b>Contacto:</b> Javi Kasas <a class="tel" href="tel:+34645763139" style="color:inherit">+34 645 76 31 39</a></div>
         </div>
       </div>
