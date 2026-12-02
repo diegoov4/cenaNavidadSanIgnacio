@@ -1,0 +1,54 @@
+# Copia de respaldo de la web en GitHub Pages (fuera de Cloudflare), para cuando
+# los operadores bloquean Cloudflare durante el fútbol. Cada 10 minutos guarda
+# la lista de asistentes en lista.json, que la copia muestra si no hay conexión
+# con el Worker.
+name: Copia de respaldo (GitHub Pages)
+
+on:
+  push:
+    paths: ["public/**", ".github/workflows/respaldo.yml"]
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Preparar la web y guardar la lista
+        run: |
+          mkdir -p site
+          cp -r public/. site/
+          touch site/.nojekyll
+          API=https://cena-navidad-cachimba.diego-ov4.workers.dev/api/asistentes
+          OLD=https://diegoov4.github.io/cenaNavidadSanIgnacio/lista.json
+          if curl -fsS --retry 3 --max-time 20 "$API" -o lista-raw.json && jq -e 'type == "array"' lista-raw.json > /dev/null; then
+            jq --arg t "$(date -u +%Y-%m-%dT%H:%M:%SZ)" '{actualizado: $t, asistentes: .}' lista-raw.json > site/lista.json
+            echo "Lista guardada: $(jq length lista-raw.json) registros"
+          elif curl -fsS --max-time 20 "$OLD" -o site/lista.json && jq -e '.asistentes' site/lista.json > /dev/null; then
+            echo "No se pudo leer el Worker; se mantiene la lista anterior"
+          else
+            echo '{"actualizado": null, "asistentes": []}' > site/lista.json
+            echo "Sin lista disponible"
+          fi
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v4

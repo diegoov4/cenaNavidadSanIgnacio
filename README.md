@@ -30,6 +30,19 @@ Tu dominio tiene que estar añadido a la misma cuenta de Cloudflare.
 2. Escribe el dominio o subdominio, por ejemplo `navidad.tudominio.com`, y confirma.
    Cloudflare crea el registro DNS y el certificado HTTPS solo, en unos minutos.
 
+## Copia de respaldo para cuando hay fútbol
+
+Durante los partidos, los operadores en España bloquean IPs de Cloudflare y la web
+deja de cargar. Hay una copia en **GitHub Pages** (fuera de Cloudflare):
+https://diegoov4.github.io/cenaNavidadSanIgnacio/
+
+- La publica `.github/workflows/respaldo.yml`, que cada 10 minutos guarda la lista
+  en `lista.json`.
+- Si Cloudflare funciona, la copia lee y apunta en directo contra el Worker.
+- Si está bloqueado, muestra la última lista guardada y oculta el formulario.
+- Para activarla la primera vez: **Settings → Pages → Source: GitHub Actions** en el
+  repositorio, y lanzar la tarea desde **Actions → Copia de respaldo → Run workflow**.
+
 ## Ver, borrar o corregir a alguien
 
 La web no tiene botón de borrar. Lo más fácil es la consola de D1:

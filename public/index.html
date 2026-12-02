@@ -6,8 +6,8 @@
 <meta name="description" content="Comida cóctel de Navidad en la Sidrería La Cachimba, 26 de diciembre. Apúntate y mira quién va.">
 <meta property="og:title" content="Comida de Navidad · 26 de diciembre">
 <meta property="og:description" content="Barra libre de 14 a 17 h, DJ Toni y DJ Calailla. Apúntate y mira quién va.">
-<meta property="og:image" content="/img/icono.jpg">
-<link rel="icon" href="/img/icono.jpg">
+<meta property="og:image" content="img/icono.jpg">
+<link rel="icon" href="img/icono.jpg">
 <title>Comida Navidad Cachimba</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Oswald:wght@400;500;600;700&family=Satisfy&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@
 img{max-width:100%}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 Oswald,"Arial Narrow",sans-serif;overflow-x:clip;margin:0}
 .band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.hero{background:linear-gradient(180deg,rgba(14,10,7,.62),rgba(20,13,8,.88) 70%,var(--bg)),url(/img/fondo.jpg) center top/cover no-repeat;padding-block:28px 40px;border-bottom:3px solid var(--edge)}
+.hero{background:linear-gradient(180deg,rgba(14,10,7,.62),rgba(20,13,8,.88) 70%,var(--bg)),url(img/fondo.jpg) center top/cover no-repeat;padding-block:28px 40px;border-bottom:3px solid var(--edge)}
 .lights{height:22px;margin:0 0 18px;background:radial-gradient(circle at 12px 11px,#ffd36b 0 4px,transparent 5px) 0 0/48px 22px,radial-gradient(circle at 36px 11px,#e8473c 0 4px,transparent 5px) 0 0/48px 22px;filter:drop-shadow(0 0 6px #ffcc6688)}
 .wrap{max-width:1180px;margin:0 auto}
 .top{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
@@ -96,6 +96,10 @@ ul.list{list-style:none;margin:0;padding:0;border-top:1px solid var(--edge)}
 .empty{padding:26px 6px;color:var(--soft);text-align:center;border-bottom:1px solid var(--edge)}
 .note{margin-top:14px;font-size:14px;color:var(--soft)}
 footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
+footer p{margin:0 0 10px}
+footer .alt{font-size:14px}
+footer a{color:var(--gold);overflow-wrap:anywhere}
+.backup{margin:0 0 4px;padding:12px 14px;border-radius:10px;background:#4a2a12;border:1px solid var(--gold);color:var(--ink);font-size:16px}
 @media(max-width:820px){.top,.grid{grid-template-columns:minmax(0,1fr)}.sign{max-width:460px}}
 @media(prefers-reduced-motion:no-preference){.lights{animation:tw 2.4s steps(2) infinite}@keyframes tw{50%{filter:drop-shadow(0 0 2px #ffcc6644) brightness(.75)}}}
 </style>
@@ -106,7 +110,7 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
   <div class="wrap">
     <div class="lights" aria-hidden="true"></div>
     <div class="top">
-      <div class="sign"><img src="/img/icono.jpg" alt="Cuadro de la sidrería: botella de sidra escanciando en un vaso junto al mapa de Asturias"></div>
+      <div class="sign"><img src="img/icono.jpg" alt="Cuadro de la sidrería: botella de sidra escanciando en un vaso junto al mapa de Asturias"></div>
       <div>
         <div class="ev">
           <h1 class="k">Comida cóctel de Navidad</h1>
@@ -156,6 +160,7 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
     <section class="card" aria-labelledby="f-h">
       <h2 id="f-h">¿Vienes?</h2>
       <p class="sub">Apúntate con tu nombre y dinos si vienes o no, para que todos sepamos cuántos somos.</p>
+      <p class="backup" id="backup" role="status" hidden></p>
       <form id="f" autocomplete="off">
         <div class="seg" role="radiogroup" aria-label="Asistencia">
           <input type="radio" name="estado" id="e-si" value="si" checked><label for="e-si">¡Voy!</label>
@@ -193,7 +198,10 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
     </section>
   </div>
 </main>
-<footer class="band">¡Nos vemos en La Cachimba! · ¡Felices fiestas!</footer>
+<footer class="band">
+  <p>¡Nos vemos en La Cachimba! · ¡Felices fiestas!</p>
+  <p class="alt">¿No carga cuando hay fútbol? Usa el enlace de respaldo:<br><a href="https://diegoov4.github.io/cenaNavidadSanIgnacio/">diegoov4.github.io/cenaNavidadSanIgnacio</a></p>
+</footer>
 
 <script>
 {
@@ -249,14 +257,40 @@ function fill(ul, items, emptyText){
   }
 }
 
-let loaded = false;
+// En la copia de respaldo (GitHub Pages, fuera de Cloudflare) la lista en directo
+// viene del Worker; si Cloudflare está bloqueado (fútbol), se usa la copia guardada.
+const MIRROR = location.hostname.endsWith('github.io');
+const API = MIRROR ? 'https://cena-navidad-cachimba.diego-ov4.workers.dev/api/asistentes' : '/api/asistentes';
+let loaded = false, live = !MIRROR;
+
+function getJSON(url, ms){
+  const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
+  return fetch(url, { cache: 'no-store', signal: ac.signal })
+    .then(r => { if (!r.ok) throw 0; return r.json(); })
+    .finally(() => clearTimeout(t));
+}
+
+function setLive(on, saved){
+  live = on;
+  const b = $('backup');
+  if (on){ b.hidden = true; $('f').hidden = false; return; }
+  let when = '';
+  if (saved){ const d = new Date(saved); if (!isNaN(d)) when = ' Lista guardada a las ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.'; }
+  b.textContent = 'Ahora mismo Cloudflare está bloqueado por el fútbol, así que ves la última lista guardada.' + when + ' Para apuntarte, vuelve cuando acabe el partido.';
+  b.hidden = false; $('f').hidden = true;
+}
+
 async function load(){
   try {
-    const r = await fetch('/api/asistentes', { cache: 'no-store' });
-    if (!r.ok) throw 0;
-    rows = await r.json(); loaded = true; render();
+    rows = await getJSON(API, 8000); loaded = true; if (MIRROR) setLive(true); render();
   } catch(e){
-    if (!loaded) $('loading').textContent = 'No se pudo cargar la lista. Recarga la página.';
+    if (MIRROR){
+      try {
+        const snap = await getJSON('lista.json', 8000);
+        rows = snap.asistentes || []; loaded = true; setLive(false, snap.actualizado); render(); return;
+      } catch(e2){}
+    }
+    if (!loaded) $('loading').textContent = MIRROR ? 'No se pudo cargar la lista. Recarga la página.' : 'No se pudo cargar la lista. Si hay fútbol, prueba el enlace de respaldo de abajo.';
   }
 }
 load();
@@ -270,14 +304,14 @@ $('f').addEventListener('submit', async e => {
   if (!nombre){ say('Pon tu nombre, porfa.', true); return; }
   go.disabled = true; say('Guardando…');
   try {
-    const r = await fetch('/api/asistentes', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nombre, personas, estado, nota }) });
+    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nombre, personas, estado, nota }) });
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || '');
     await load();
     $('f').reset(); per.value = 1; syncEstado();
     say(estado === 'no' ? 'Anotado, ' + nombre + '. ¡Otra vez será!' : '¡Apuntado! ' + nombre + ' (' + personas + (personas === 1 ? ' persona' : ' personas') + ').');
   } catch(err){
-    say((err && err.message) || 'No se pudo guardar. Inténtalo de nuevo.', true);
+    say((err && err.message) || (MIRROR ? 'No se pudo guardar: Cloudflare parece bloqueado (¿hay fútbol?). Inténtalo al acabar el partido.' : 'No se pudo guardar. Inténtalo de nuevo.'), true);
   } finally { go.disabled = false; }
 });
 }

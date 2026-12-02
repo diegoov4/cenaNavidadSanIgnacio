@@ -69,10 +69,32 @@ async function readBody(request) {
   try { return (await request.json()) || {}; } catch { return null; }
 }
 
+// La copia de respaldo en GitHub Pages (fuera de Cloudflare) puede leer y apuntar.
+const ALLOWED_ORIGINS = ["https://diegoov4.github.io"];
+
+function withCors(request, response) {
+  const origin = request.headers.get("origin");
+  if (!ALLOWED_ORIGINS.includes(origin)) return response;
+  const r = new Response(response.body, response);
+  r.headers.set("access-control-allow-origin", origin);
+  r.headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
+  r.headers.set("access-control-allow-headers", "content-type");
+  r.headers.set("access-control-max-age", "86400");
+  r.headers.append("vary", "origin");
+  return r;
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return serveStatic(request, url);
+    if (request.method === "OPTIONS") return withCors(request, new Response(null, { status: 204 }));
+    return withCors(request, await api(request, env, url));
+  },
+};
+
+async function api(request, env, url) {
+  {
 
     const m = url.pathname.match(/^\/api\/asistentes(?:\/([\w-]{1,64}))?\/?$/);
     if (!m) return json({ error: "No encontrado" }, 404);
@@ -126,5 +148,5 @@ export default {
       console.error(err);
       return json({ error: "No se pudo guardar. Inténtalo de nuevo." }, 500);
     }
-  },
-};
+  }
+}
