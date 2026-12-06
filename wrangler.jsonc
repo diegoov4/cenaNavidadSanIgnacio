@@ -7,7 +7,8 @@
   // y las imágenes como datos binarios.
   "rules": [
     { "type": "Text", "globs": ["**/*.html"], "fallthrough": true },
-    { "type": "Data", "globs": ["**/*.jpg"], "fallthrough": true }
+    { "type": "Data", "globs": ["**/*.jpg"], "fallthrough": true },
+    { "type": "Text", "globs": ["**/public/sw.js"], "fallthrough": true }
   ],
   // Base de datos D1 de la lista de asistentes.
   "d1_databases": [

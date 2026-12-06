@@ -99,7 +99,8 @@ footer{text-align:center;color:var(--soft);font-size:15px;padding-block:0 40px}
 footer p{margin:0 0 10px}
 footer .alt{font-size:14px}
 footer a{color:var(--gold);overflow-wrap:anywhere}
-.backup{margin:0 0 4px;padding:12px 14px;border-radius:10px;background:#4a2a12;border:1px solid var(--gold);color:var(--ink);font-size:16px}
+.backup{margin:-6px 0 12px;color:var(--soft);font-size:14px}
+.pend{font-size:13px;color:var(--gold);white-space:nowrap}
 @media(max-width:820px){.top,.grid{grid-template-columns:minmax(0,1fr)}.sign{max-width:460px}}
 @media(prefers-reduced-motion:no-preference){.lights{animation:tw 2.4s steps(2) infinite}@keyframes tw{50%{filter:drop-shadow(0 0 2px #ffcc6644) brightness(.75)}}}
 </style>
@@ -160,7 +161,6 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
     <section class="card" aria-labelledby="f-h">
       <h2 id="f-h">¿Vienes?</h2>
       <p class="sub">Apúntate con tu nombre y dinos si vienes o no, para que todos sepamos cuántos somos.</p>
-      <p class="backup" id="backup" role="status" hidden></p>
       <form id="f" autocomplete="off">
         <div class="seg" role="radiogroup" aria-label="Asistencia">
           <input type="radio" name="estado" id="e-si" value="si" checked><label for="e-si">¡Voy!</label>
@@ -189,6 +189,7 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
         <span class="n" id="total">0</span>
         <span class="t" id="tt">personas<small>apuntadas en 0 grupos</small></span>
       </div>
+      <p class="backup" id="backup" role="status" hidden></p>
       <ul class="list" id="list"><li class="empty" id="loading">Cargando la lista…</li></ul>
       <div id="no-box" hidden>
         <h3 class="no-h">No pueden ir <span id="no-n"></span></h3>
@@ -228,8 +229,21 @@ $('e-si').onchange = $('e-no').onchange = syncEstado;
   cd.hidden = !cd.textContent;
 }
 
+// ---- Almacenamiento local (por si se bloquea Cloudflare durante el fútbol) ----
+const K_LISTA = 'cachimba.lista', K_PEND = 'cachimba.pendientes';
+const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch(e){ return d; } };
+const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} };
+let pending = lsGet(K_PEND, []);
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'x' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10));
+
+function allRows(){
+  const ids = new Set(rows.map(r => r.id));
+  return rows.concat(pending.filter(p => !ids.has(p.id)).map(p => ({ ...p, pendiente: true })));
+}
+
 function render(){
-  const si = rows.filter(r => r.estado !== 'no'), no = rows.filter(r => r.estado === 'no');
+  const all = allRows();
+  const si = all.filter(r => r.estado !== 'no'), no = all.filter(r => r.estado === 'no');
   const total = si.reduce((s, r) => s + (Number(r.personas) || 0), 0);
   $('total').textContent = total;
   $('tt').firstChild.textContent = total === 1 ? 'persona van' : 'personas van';
@@ -252,66 +266,110 @@ function fill(ul, items, emptyText){
     const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = String(r.nombre || '');
     if (r.nota){ const nt = document.createElement('span'); nt.className = 'nt'; nt.textContent = String(r.nota); nm.append(nt); }
     li.append(p, nm);
-    li.append(document.createElement('span'));
+    const st = document.createElement('span');
+    if (r.pendiente){ st.className = 'pend'; st.textContent = 'Se subirá pronto'; }
+    li.append(st);
     ul.append(li);
   }
 }
 
 // En la copia de respaldo (GitHub Pages, fuera de Cloudflare) la lista en directo
-// viene del Worker; si Cloudflare está bloqueado (fútbol), se usa la copia guardada.
+// viene del Worker. Si Cloudflare está bloqueado se usa la última lista guardada
+// (en el móvil, o lista.json en la copia) y lo que se apunte queda pendiente.
 const MIRROR = location.hostname.endsWith('github.io');
 const API = MIRROR ? 'https://cena-navidad-cachimba.diego-ov4.workers.dev/api/asistentes' : '/api/asistentes';
-let loaded = false, live = !MIRROR;
+let loaded = false;
 
-function getJSON(url, ms){
+function fetchT(url, opts, ms){
   const ac = new AbortController(), t = setTimeout(() => ac.abort(), ms);
-  return fetch(url, { cache: 'no-store', signal: ac.signal })
-    .then(r => { if (!r.ok) throw 0; return r.json(); })
-    .finally(() => clearTimeout(t));
+  return fetch(url, { ...opts, signal: ac.signal }).finally(() => clearTimeout(t));
 }
 
-function setLive(on, saved){
-  live = on;
+function setOffline(savedAt){
   const b = $('backup');
-  if (on){ b.hidden = true; $('f').hidden = false; return; }
-  let when = '';
-  if (saved){ const d = new Date(saved); if (!isNaN(d)) when = ' Lista guardada a las ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '.'; }
-  b.textContent = 'Ahora mismo Cloudflare está bloqueado por el fútbol, así que ves la última lista guardada.' + when + ' Para apuntarte, vuelve cuando acabe el partido.';
-  b.hidden = false; $('f').hidden = true;
+  if (!savedAt){ b.hidden = true; return; }
+  const d = new Date(savedAt);
+  b.textContent = 'Lista guardada a las ' + d.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' }) + '. Se actualizará sola.';
+  b.hidden = false;
 }
 
 async function load(){
   try {
-    rows = await getJSON(API, 8000); loaded = true; if (MIRROR) setLive(true); render();
-  } catch(e){
-    if (MIRROR){
-      try {
-        const snap = await getJSON('lista.json', 8000);
-        rows = snap.asistentes || []; loaded = true; setLive(false, snap.actualizado); render(); return;
-      } catch(e2){}
-    }
-    if (!loaded) $('loading').textContent = MIRROR ? 'No se pudo cargar la lista. Recarga la página.' : 'No se pudo cargar la lista. Si hay fútbol, prueba el enlace de respaldo de abajo.';
+    const r = await fetchT(API, { cache: 'no-store' }, 8000);
+    if (!r.ok) throw 0;
+    const data = await r.json();
+    const fromCache = r.headers.get('x-desde-cache') === '1';
+    rows = data; loaded = true;
+    if (fromCache){ setOffline(lsGet(K_LISTA, {}).t || Date.now()); }
+    else { lsSet(K_LISTA, { t: Date.now(), rows }); setOffline(null); flush(); }
+    render(); return;
+  } catch(e){}
+  // Sin conexión con el Worker: última lista conocida.
+  let snap = lsGet(K_LISTA, null);
+  if (MIRROR){
+    try {
+      const r = await fetchT('lista.json', { cache: 'no-store' }, 8000);
+      const j = await r.json();
+      const t = j.actualizado ? Date.parse(j.actualizado) : 0;
+      if (!snap || t > snap.t) snap = { t, rows: j.asistentes || [] };
+    } catch(e){}
+  }
+  if (snap){ rows = snap.rows || []; loaded = true; setOffline(snap.t); render(); return; }
+  if (!loaded){
+    if (pending.length) render();
+    else $('loading').textContent = 'No se pudo cargar la lista. Se reintentará sola en unos segundos.';
   }
 }
+
+let flushing = false;
+async function flush(){
+  if (flushing || !pending.length) return;
+  flushing = true;
+  let changed = false;
+  try {
+    for (const p of pending.slice()){
+      let r;
+      try { r = await fetchT(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(p) }, 10000); }
+      catch(e){ break; }
+      if (r.ok || (r.status >= 400 && r.status < 500)){
+        pending = pending.filter(x => x.id !== p.id); lsSet(K_PEND, pending); changed = true;
+      } else break;
+    }
+  } finally { flushing = false; }
+  if (changed) load();
+}
+
 load();
 setInterval(() => { if (!document.hidden) load(); }, 15000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) load(); });
+window.addEventListener('online', () => load());
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
 $('f').addEventListener('submit', async e => {
   e.preventDefault();
   const estado = $('e-no').checked ? 'no' : 'si';
   const nombre = $('nombre').value.trim(), personas = estado === 'no' ? 0 : clamp(per.value), nota = $('nota').value.trim();
   if (!nombre){ say('Pon tu nombre, porfa.', true); return; }
+  const entry = { id: uuid(), nombre, personas, estado, nota, ts: Date.now() };
+  const ok = estado === 'no' ? 'Anotado, ' + nombre + '. ¡Otra vez será!' : '¡Apuntado! ' + nombre + ' (' + personas + (personas === 1 ? ' persona' : ' personas') + ').';
   go.disabled = true; say('Guardando…');
   try {
-    const r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ nombre, personas, estado, nota }) });
+    let r;
+    try { r = await fetchT(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(entry) }, 10000); }
+    catch(netErr){
+      // Sin conexión (bloqueo): se guarda en el móvil y se sube sola después.
+      pending.push(entry); lsSet(K_PEND, pending); render();
+      $('f').reset(); per.value = 1; syncEstado();
+      say(ok + ' Se guardará en la lista en cuanto vuelva la conexión.');
+      return;
+    }
     const data = await r.json().catch(() => ({}));
     if (!r.ok) throw new Error(data.error || '');
-    await load();
     $('f').reset(); per.value = 1; syncEstado();
-    say(estado === 'no' ? 'Anotado, ' + nombre + '. ¡Otra vez será!' : '¡Apuntado! ' + nombre + ' (' + personas + (personas === 1 ? ' persona' : ' personas') + ').');
+    say(ok);
+    await load();
   } catch(err){
-    say((err && err.message) || (MIRROR ? 'No se pudo guardar: Cloudflare parece bloqueado (¿hay fútbol?). Inténtalo al acabar el partido.' : 'No se pudo guardar. Inténtalo de nuevo.'), true);
+    say((err && err.message) || 'No se pudo guardar. Inténtalo de nuevo.', true);
   } finally { go.disabled = false; }
 });
 }

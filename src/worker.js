@@ -10,12 +10,14 @@
 import html from "../public/index.html";
 import icono from "../public/img/icono.jpg";
 import fondo from "../public/img/fondo.jpg";
+import sw from "../public/sw.js";
 
 const FILES = {
   "/": [html, "text/html; charset=utf-8", "public, max-age=300"],
   "/index.html": [html, "text/html; charset=utf-8", "public, max-age=300"],
   "/img/icono.jpg": [icono, "image/jpeg", "public, max-age=86400"],
   "/img/fondo.jpg": [fondo, "image/jpeg", "public, max-age=86400"],
+  "/sw.js": [sw, "text/javascript; charset=utf-8", "no-cache"],
 };
 
 function serveStatic(request, url) {
@@ -118,12 +120,17 @@ async function api(request, env, url) {
         if (!e.nombre) return json({ error: "Pon tu nombre, porfa." }, 400);
         const { n } = await db.prepare("SELECT COUNT(*) AS n FROM asistentes").first();
         if (n >= 500) return json({ error: "La lista está llena." }, 409);
-        const row = { id: crypto.randomUUID(), ...e, ts: Date.now() };
-        await db
-          .prepare("INSERT INTO asistentes (id, nombre, personas, estado, nota, ts) VALUES (?, ?, ?, ?, ?, ?)")
+        // La página manda su propio id: si una entrada guardada sin conexión se
+        // reenvía varias veces, solo se guarda una.
+        const id = typeof body.id === "string" && /^[\w-]{8,64}$/.test(body.id) ? body.id : crypto.randomUUID();
+        const now = Date.now();
+        const ts = Number.isFinite(body.ts) && body.ts > now - 30 * 864e5 && body.ts < now + 5 * 6e4 ? Math.round(body.ts) : now;
+        const row = { id, ...e, ts };
+        const r = await db
+          .prepare("INSERT OR IGNORE INTO asistentes (id, nombre, personas, estado, nota, ts) VALUES (?, ?, ?, ?, ?, ?)")
           .bind(row.id, row.nombre, row.personas, row.estado, row.nota, row.ts)
           .run();
-        return json(row, 201);
+        return json(row, r.meta.changes ? 201 : 200);
       }
 
       if (id && (request.method === "DELETE" || request.method === "PATCH")) {
