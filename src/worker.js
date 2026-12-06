@@ -72,7 +72,7 @@ async function readBody(request) {
 }
 
 // La copia de respaldo en GitHub Pages (fuera de Cloudflare) puede leer y apuntar.
-const ALLOWED_ORIGINS = ["https://diegoov4.github.io"];
+const ALLOWED_ORIGINS = ["https://diegoov4.github.io", "https://comidasani.diemo.dev"];
 
 function withCors(request, response) {
   const origin = request.headers.get("origin");

@@ -276,8 +276,12 @@ function fill(ul, items, emptyText){
 // En la copia de respaldo (GitHub Pages, fuera de Cloudflare) la lista en directo
 // viene del Worker. Si Cloudflare está bloqueado se usa la última lista guardada
 // (en el móvil, o lista.json en la copia) y lo que se apunte queda pendiente.
-const MIRROR = location.hostname.endsWith('github.io');
-const API = MIRROR ? 'https://cena-navidad-cachimba.diego-ov4.workers.dev/api/asistentes' : '/api/asistentes';
+const WORKER = 'cena-navidad-cachimba.diego-ov4.workers.dev';
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+// Servida por el propio Worker: API relativa. Desde GitHub Pages (github.io o tu
+// dominio apuntando a Pages): API del Worker y lista.json como respaldo.
+const MIRROR = !(LOCAL || location.hostname === WORKER);
+const API = MIRROR ? 'https://' + WORKER + '/api/asistentes' : '/api/asistentes';
 let loaded = false;
 
 function fetchT(url, opts, ms){
