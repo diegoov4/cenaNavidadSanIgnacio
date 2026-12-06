@@ -204,6 +204,7 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
   <p class="alt">¿No carga cuando hay fútbol? Usa el enlace de respaldo:<br><a href="https://diegoov4.github.io/cenaNavidadSanIgnacio/">diegoov4.github.io/cenaNavidadSanIgnacio</a></p>
 </footer>
 
+<script id="snap" type="application/json">null</script>
 <script>
 {
 const $ = id => document.getElementById(id);
@@ -308,8 +309,12 @@ async function load(){
     else { lsSet(K_LISTA, { t: Date.now(), rows }); setOffline(null); flush(); }
     render(); return;
   } catch(e){}
-  // Sin conexión con el Worker: última lista conocida.
+  // Sin conexión con el Worker: la lista más reciente que haya (móvil, página o lista.json).
   let snap = lsGet(K_LISTA, null);
+  try {
+    const emb = JSON.parse($('snap').textContent);
+    if (emb && emb.asistentes){ const t = Date.parse(emb.actualizado) || 0; if (!snap || t > snap.t) snap = { t, rows: emb.asistentes }; }
+  } catch(e){}
   if (MIRROR){
     try {
       const r = await fetchT('lista.json', { cache: 'no-store' }, 8000);
