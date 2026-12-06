@@ -3,8 +3,13 @@
 Web de la comida cóctel de Navidad del 26 de diciembre, con una lista compartida
 de quién va y quién no. Funciona como un **Cloudflare Worker**:
 
-**Publicado:** Worker `cena-navidad-cachimba` →
-https://cena-navidad-cachimba.diego-ov4.workers.dev (base de datos D1 `cena-navidad-cachimba`).
+**Publicado:**
+- Web: https://comidasani.diemo.dev → **GitHub Pages** (CNAME `comidasani` → `diegoov4.github.io`,
+  DNS only), fuera de Cloudflare para que no le afecte el bloqueo del fútbol.
+- Lista: Worker `cena-navidad-cachimba` (https://cena-navidad-cachimba.diego-ov4.workers.dev)
+  con la base de datos D1 `cena-navidad-cachimba`.
+- Si el Worker está bloqueado, la web usa la lista guardada en el móvil (o `lista.json`) y
+  los apuntes se quedan pendientes en el móvil hasta que vuelve la conexión.
 
 - `public/`: la web (HTML e imágenes). Va empaquetada dentro del Worker.
 - `src/worker.js`: la API de la lista. Guarda los datos en una base de datos **D1**
