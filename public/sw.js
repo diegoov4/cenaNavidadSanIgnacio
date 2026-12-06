@@ -1,7 +1,7 @@
 // Service worker de la web de la comida de Navidad.
 // Guarda la web y la última lista en el móvil, para que se pueda ver aunque
 // los operadores bloqueen Cloudflare durante el fútbol.
-const VERSION = "v1";
+const VERSION = "v2";
 const CACHE = "cachimba-" + VERSION;
 const SHELL = ["./", "img/icono.jpg", "img/fondo.jpg"];
 
@@ -25,8 +25,11 @@ async function networkFirst(request, cacheKey, ms) {
     const t = setTimeout(() => ac.abort(), ms);
     const res = await fetch(request, { signal: ac.signal });
     clearTimeout(t);
-    if (res.ok) cache.put(cacheKey, res.clone());
-    return res;
+    if (res.ok) { cache.put(cacheKey, res.clone()); return res; }
+    // Error del servidor (p. ej. 404 o 5xx): mejor la copia guardada, si la hay.
+    const saved = await cache.match(cacheKey);
+    if (!saved) return res;
+    throw new Error("respuesta " + res.status);
   } catch (e) {
     const hit = await cache.match(cacheKey);
     if (!hit) throw e;
