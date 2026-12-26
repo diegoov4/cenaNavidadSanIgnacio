@@ -1,9 +1,9 @@
 // Service worker de la web de la comida de Navidad.
 // Guarda la web y la última lista en el móvil, para que se pueda ver aunque
 // los operadores bloqueen Cloudflare durante el fútbol.
-const VERSION = "v2";
+const VERSION = "v3";
 const CACHE = "cachimba-" + VERSION;
-const SHELL = ["./", "img/icono.jpg", "img/fondo.jpg"];
+const SHELL = ["./", "img/icono.jpg", "img/portada.jpg"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

@@ -10,6 +10,7 @@
 import html from "../public/index.html";
 import icono from "../public/img/icono.jpg";
 import fondo from "../public/img/fondo.jpg";
+import portada from "../public/img/portada.jpg";
 import sw from "../public/sw.js";
 
 const FILES = {
@@ -17,6 +18,7 @@ const FILES = {
   "/index.html": [html, "text/html; charset=utf-8", "public, max-age=300"],
   "/img/icono.jpg": [icono, "image/jpeg", "public, max-age=86400"],
   "/img/fondo.jpg": [fondo, "image/jpeg", "public, max-age=86400"],
+  "/img/portada.jpg": [portada, "image/jpeg", "public, max-age=86400"],
   "/sw.js": [sw, "text/javascript; charset=utf-8", "no-cache"],
 };
 
