@@ -132,7 +132,7 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
     <div class="top">
       <div class="sign-col">
         <div class="sign"><img src="img/portada.jpg" alt="Foto de grupo en la puerta del Bar La Cachimba"></div>
-        <button class="btn open" id="g-open" type="button" hidden>Abrir carrusel</button>
+        <button class="btn open" id="g-open" type="button" hidden>Fotos Sani</button>
       </div>
       <div>
         <div class="ev">
@@ -440,11 +440,6 @@ async function loadFotos(){
     if (!r.ok) throw 0;
     fotos = await r.json();
     const b = $('g-open'); b.hidden = !fotos.length;
-    const nv = fotos.filter(f => f.tipo === 'video').length, nf = fotos.length - nv;
-    const parts = [];
-    if (nf) parts.push(nf + (nf === 1 ? ' foto' : ' fotos'));
-    if (nv) parts.push(nv + (nv === 1 ? ' vídeo' : ' vídeos'));
-    b.textContent = 'Abrir carrusel (' + parts.join(' y ') + ')';
   } catch(e){}
 }
 loadFotos();
