@@ -1,7 +1,7 @@
 // Service worker de la web de la comida de Navidad.
 // Guarda la web y la última lista en el móvil, para que se pueda ver aunque
 // los operadores bloqueen Cloudflare durante el fútbol.
-const VERSION = "v3";
+const VERSION = "v4";
 const CACHE = "cachimba-" + VERSION;
 const SHELL = ["./", "img/icono.jpg", "img/portada.jpg"];
 
@@ -53,6 +53,7 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
 
+  if (url.pathname.includes("/api/fotos")) return; // las fotos van siempre por red
   if (url.pathname.endsWith("/api/asistentes")) {
     event.respondWith(networkFirst(req, "lista", 6000));
     return;

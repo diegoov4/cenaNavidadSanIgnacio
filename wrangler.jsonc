@@ -8,7 +8,7 @@
   "rules": [
     { "type": "Text", "globs": ["**/*.html"], "fallthrough": true },
     { "type": "Data", "globs": ["**/*.jpg"], "fallthrough": true },
-    { "type": "Text", "globs": ["**/public/sw.js"], "fallthrough": true }
+    { "type": "Text", "globs": ["**/public/sw.js", "**/public/vendor/*.js"], "fallthrough": true }
   ],
   // Base de datos D1 de la lista de asistentes.
   "d1_databases": [
@@ -17,6 +17,10 @@
       "database_name": "cena-navidad-cachimba",
       "database_id": "9ad07ebb-b198-4fa3-81c2-e01983095492"
     }
+  ],
+  // Fotos de la comida (originales y miniaturas).
+  "r2_buckets": [
+    { "binding": "FOTOS", "bucket_name": "cena-navidad-cachimba-fotos" }
   ],
   "workers_dev": true,
   "preview_urls": false,

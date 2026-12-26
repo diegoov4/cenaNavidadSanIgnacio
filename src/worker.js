@@ -6,12 +6,19 @@
 //   POST   /api/asistentes        -> añade una entrada {nombre, personas, estado, nota}
 //   DELETE /api/asistentes/:id    -> borra una entrada (solo con ADMIN_TOKEN)
 //   PATCH  /api/asistentes/:id    -> corrige una entrada (solo con ADMIN_TOKEN)
+//
+//   GET    /api/fotos             -> lista de fotos (metadatos, en D1)
+//   POST   /api/fotos             -> sube una foto (multipart: foto + mini, JPEG; se guardan en R2)
+//   GET    /api/fotos/:id         -> la foto (?dl=1 para descargarla)
+//   GET    /api/fotos/:id/mini    -> su miniatura
+//   DELETE /api/fotos/:id         -> borra una foto (solo con ADMIN_TOKEN)
 
 import html from "../public/index.html";
 import icono from "../public/img/icono.jpg";
 import fondo from "../public/img/fondo.jpg";
 import portada from "../public/img/portada.jpg";
 import sw from "../public/sw.js";
+import jszip from "../public/vendor/jszip.min.js";
 
 const FILES = {
   "/": [html, "text/html; charset=utf-8", "public, max-age=300"],
@@ -20,6 +27,7 @@ const FILES = {
   "/img/fondo.jpg": [fondo, "image/jpeg", "public, max-age=86400"],
   "/img/portada.jpg": [portada, "image/jpeg", "public, max-age=86400"],
   "/sw.js": [sw, "text/javascript; charset=utf-8", "no-cache"],
+  "/vendor/jszip.min.js": [jszip, "text/javascript; charset=utf-8", "public, max-age=604800"],
 };
 
 function serveStatic(request, url) {
@@ -82,6 +90,7 @@ function withCors(request, response) {
   const r = new Response(response.body, response);
   r.headers.set("access-control-allow-origin", origin);
   r.headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
+  r.headers.set("access-control-expose-headers", "content-disposition");
   r.headers.set("access-control-allow-headers", "content-type");
   r.headers.set("access-control-max-age", "86400");
   r.headers.append("vary", "origin");
@@ -93,6 +102,7 @@ export default {
     const url = new URL(request.url);
     if (!url.pathname.startsWith("/api/")) return serveStatic(request, url);
     if (request.method === "OPTIONS") return withCors(request, new Response(null, { status: 204 }));
+    if (url.pathname.startsWith("/api/fotos")) return withCors(request, await fotos(request, env, url));
     return withCors(request, await api(request, env, url));
   },
 };
@@ -157,5 +167,87 @@ async function api(request, env, url) {
       console.error(err);
       return json({ error: "No se pudo guardar. Inténtalo de nuevo." }, 500);
     }
+  }
+}
+
+// ---------------- Fotos ----------------
+
+let fotosReady = null;
+function ensureFotos(db) {
+  fotosReady ??= db
+    .prepare(`CREATE TABLE IF NOT EXISTS fotos (
+      id TEXT PRIMARY KEY,
+      ts INTEGER NOT NULL,
+      w INTEGER NOT NULL,
+      h INTEGER NOT NULL,
+      bytes INTEGER NOT NULL
+    )`)
+    .run()
+    .catch((e) => { fotosReady = null; throw e; });
+  return fotosReady;
+}
+
+const MAX_FOTO = 8 * 1024 * 1024;
+const MAX_MINI = 400 * 1024;
+const MAX_FOTOS = 1500;
+
+async function isJpeg(file) {
+  const head = new Uint8Array(await file.slice(0, 3).arrayBuffer());
+  return head[0] === 0xff && head[1] === 0xd8 && head[2] === 0xff;
+}
+
+async function fotos(request, env, url) {
+  const m = url.pathname.match(/^\/api\/fotos(?:\/([\w-]{8,64})(\/mini)?)?\/?$/);
+  if (!m) return json({ error: "No encontrado" }, 404);
+  const [, id, mini] = m;
+  const db = env.DB;
+  try {
+    await ensureFotos(db);
+
+    if (!id && request.method === "GET") {
+      const { results } = await db.prepare("SELECT id, ts, w, h, bytes FROM fotos ORDER BY ts ASC").all();
+      return json(results);
+    }
+
+    if (!id && request.method === "POST") {
+      let form;
+      try { form = await request.formData(); } catch { return json({ error: "Datos no válidos." }, 400); }
+      const foto = form.get("foto"), peq = form.get("mini");
+      if (!(foto instanceof File) || !(peq instanceof File)) return json({ error: "Falta la foto." }, 400);
+      if (foto.size > MAX_FOTO || peq.size > MAX_MINI) return json({ error: "La foto es demasiado grande." }, 413);
+      if (!(await isJpeg(foto)) || !(await isJpeg(peq))) return json({ error: "Formato no válido." }, 415);
+      const { n } = await db.prepare("SELECT COUNT(*) AS n FROM fotos").first();
+      if (n >= MAX_FOTOS) return json({ error: "Ya no caben más fotos." }, 409);
+      const w = Math.max(1, Math.min(10000, parseInt(form.get("w"), 10) || 1));
+      const h = Math.max(1, Math.min(10000, parseInt(form.get("h"), 10) || 1));
+      const fid = crypto.randomUUID();
+      const meta = { httpMetadata: { contentType: "image/jpeg", cacheControl: "public, max-age=31536000, immutable" } };
+      await env.FOTOS.put(`fotos/${fid}.jpg`, await foto.arrayBuffer(), meta);
+      await env.FOTOS.put(`mini/${fid}.jpg`, await peq.arrayBuffer(), meta);
+      const row = { id: fid, ts: Date.now(), w, h, bytes: foto.size };
+      await db.prepare("INSERT INTO fotos (id, ts, w, h, bytes) VALUES (?, ?, ?, ?, ?)")
+        .bind(row.id, row.ts, row.w, row.h, row.bytes).run();
+      return json(row, 201);
+    }
+
+    if (id && request.method === "GET") {
+      const obj = await env.FOTOS.get(`${mini ? "mini" : "fotos"}/${id}.jpg`);
+      if (!obj) return json({ error: "No existe." }, 404);
+      const headers = new Headers({ "content-type": "image/jpeg", "cache-control": "public, max-age=31536000, immutable" });
+      if (url.searchParams.has("dl")) headers.set("content-disposition", `attachment; filename="cachimba-${id.slice(0, 8)}.jpg"`);
+      return new Response(obj.body, { headers });
+    }
+
+    if (id && !mini && request.method === "DELETE") {
+      if (!isAdmin(request, env)) return json({ error: "No autorizado." }, 401);
+      await env.FOTOS.delete([`fotos/${id}.jpg`, `mini/${id}.jpg`]);
+      await db.prepare("DELETE FROM fotos WHERE id = ?").bind(id).run();
+      return json({ ok: true });
+    }
+
+    return json({ error: "Método no permitido." }, 405);
+  } catch (err) {
+    console.error(err);
+    return json({ error: "Algo ha fallado. Inténtalo de nuevo." }, 500);
   }
 }
