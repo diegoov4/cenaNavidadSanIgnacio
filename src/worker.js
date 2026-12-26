@@ -8,7 +8,7 @@
 //   PATCH  /api/asistentes/:id    -> corrige una entrada (solo con ADMIN_TOKEN)
 //
 //   GET    /api/fotos             -> lista de fotos (metadatos, en D1)
-//   POST   /api/fotos             -> sube una foto (multipart: foto + mini, JPEG; se guardan en R2)
+//   POST   /api/fotos             -> sube una foto, solo con ADMIN_TOKEN (multipart: foto + mini, JPEG; se guardan en R2)
 //   GET    /api/fotos/:id         -> la foto (?dl=1 para descargarla)
 //   GET    /api/fotos/:id/mini    -> su miniatura
 //   DELETE /api/fotos/:id         -> borra una foto (solo con ADMIN_TOKEN)
@@ -126,6 +126,7 @@ async function api(request, env, url) {
       }
 
       if (!id && request.method === "POST") {
+      if (!isAdmin(request, env)) return json({ error: "No autorizado." }, 401);
         const body = await readBody(request);
         if (!body) return json({ error: "Datos no válidos." }, 400);
         const e = clean(body);
@@ -210,6 +211,7 @@ async function fotos(request, env, url) {
     }
 
     if (!id && request.method === "POST") {
+      if (!isAdmin(request, env)) return json({ error: "No autorizado." }, 401);
       let form;
       try { form = await request.formData(); } catch { return json({ error: "Datos no válidos." }, 400); }
       const foto = form.get("foto"), peq = form.get("mini");

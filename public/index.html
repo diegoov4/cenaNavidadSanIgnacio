@@ -67,38 +67,23 @@ h1{margin:0;line-height:.95;font-weight:400}
 .facts b{color:var(--gold);font-weight:600}
 .facts .tel{white-space:nowrap}
 main{padding-block:36px 56px}
-.gal{margin-bottom:22px}
-.g-top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:flex-end;justify-content:space-between;margin-bottom:12px}
-.g-top .sub{margin:0}
 .sign-col{display:flex;flex-direction:column;gap:14px}
-.sign-col .g-btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px;align-items:stretch}
-.sign-col .btn{height:100%;min-height:54px}
-.sign-col .g-msg{margin:0;text-shadow:0 1px 2px #000}
-.btn{display:grid;place-items:center;min-height:50px;padding:6px 14px;line-height:1.1;text-align:center;box-shadow:0 6px 18px #0007;border-radius:10px;border:0;font:600 18px Oswald,sans-serif;text-transform:uppercase;cursor:pointer;text-decoration:none}
-.btn.up{background:var(--green);color:#fff}
+.btn.open{width:100%;min-height:56px;margin-top:10px;font-size:21px;background:var(--gold);color:#1c120b}
 .btn.dl{background:var(--gold);color:#1c120b}
-.btn:disabled{opacity:.5;cursor:default}
-.btn:focus-visible,.nav:focus-visible,.thumbs button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
-.g-msg{min-height:22px;font-size:15px;color:var(--gold)}
-.g-msg.err{color:#ff8a7a}
-.stage{position:relative;background:#120b06;border:1px solid var(--edge);border-radius:10px;aspect-ratio:4/3;max-height:72vh;width:100%;overflow:hidden;touch-action:pan-y;user-select:none}
-.stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
-.g-empty{position:absolute;inset:0;display:grid;place-items:center;padding:20px;text-align:center;color:var(--soft);font-size:18px}
-.nav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:64px;border:0;border-radius:10px;background:rgba(20,12,7,.6);color:#fff;font-size:40px;line-height:1;cursor:pointer}
-.nav.prev{left:8px}
-.nav.next{right:8px}
-.g-bar{position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;background:linear-gradient(transparent,rgba(10,6,3,.85));font-size:16px}
-.g-acts{display:flex;gap:8px}
-.g-one{display:inline-grid;place-items:center;min-height:40px;padding:0 14px;border-radius:8px;background:rgba(20,12,7,.75);border:1px solid var(--gold);color:var(--gold);font-weight:600;text-transform:uppercase;white-space:nowrap;text-decoration:none}
-.thumbs{display:flex;gap:8px;overflow-x:auto;padding:10px 2px 4px;scroll-snap-type:x proximity}
-.thumbs button{flex:none;width:76px;height:76px;padding:0;border:2px solid transparent;border-radius:8px;overflow:hidden;background:#120b06;cursor:pointer;scroll-snap-align:start}
-.thumbs button.on{border-color:var(--gold)}
-.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+.btn:focus-visible,.car button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.car{position:fixed;inset:0;z-index:50;background:#0b0704;touch-action:pan-y;user-select:none}
+.car img{position:absolute;inset:0 0 76px;width:100%;height:calc(100% - 76px);object-fit:contain}
+.nav{position:absolute;top:calc(50% - 38px);transform:translateY(-50%);width:50px;height:70px;border:0;border-radius:10px;background:rgba(30,18,10,.7);color:#fff;font-size:42px;line-height:1;cursor:pointer}
+.nav.prev{left:8px}.nav.next{right:8px}
+.x{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(30,18,10,.8);color:#fff;font-size:24px;cursor:pointer}
+.g-bar{position:absolute;left:0;right:0;bottom:0;height:76px;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:0 16px max(0px,env(safe-area-inset-bottom));font-size:18px;color:#fff}
+.g-bar .btn{min-width:150px}
+.btn{display:grid;place-items:center;min-height:50px;padding:6px 14px;line-height:1.1;text-align:center;box-shadow:0 6px 18px #0007;border-radius:10px;border:0;font:600 18px Oswald,sans-serif;text-transform:uppercase;cursor:pointer;text-decoration:none}
+.btn.dl{background:var(--gold);color:#1c120b}
 .asis{margin-top:6px}
 .asis>summary{display:inline-block;cursor:pointer;color:var(--soft);font-size:15px;padding:10px 0;text-decoration:underline;list-style:none}
 .asis>summary::-webkit-details-marker{display:none}
 .asis[open]>summary{margin-bottom:14px}
-@media(max-width:600px){.stage{aspect-ratio:1/1}.nav{width:42px;height:56px;font-size:34px}.btn{font-size:17px}}
 .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
 .card{background:var(--panel);border:1px solid var(--edge);border-radius:12px;padding:22px}
 .card h2{margin:0 0 4px;font-size:26px;font-weight:600;text-transform:uppercase;color:var(--gold)}
@@ -145,12 +130,7 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
     <div class="top">
       <div class="sign-col">
         <div class="sign"><img src="img/portada.jpg" alt="Foto de grupo en la puerta del Bar La Cachimba"></div>
-        <div class="g-btns">
-          <label class="btn up" for="g-file">Subir fotos</label>
-          <input id="g-file" type="file" accept="image/*" multiple hidden>
-          <button class="btn dl" id="g-all" type="button" disabled>Descargar todas</button>
-        </div>
-        <div class="g-msg" id="g-msg" role="status"></div>
+        <button class="btn open" id="g-open" type="button" hidden>Abrir carrusel</button>
       </div>
       <div>
         <div class="ev">
@@ -197,26 +177,6 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
 </header>
 
 <main class="band">
-  <section class="card gal wrap" id="fotos" aria-labelledby="g-h">
-    <div class="g-top">
-      <div>
-        <h2 id="g-h">Fotos de la comida</h2>
-        <p class="sub" id="g-sub">Sube las tuyas y descárgalas todas cuando quieras.</p>
-      </div>
-    </div>
-    <div class="stage" id="g-stage">
-      <img id="g-img" alt="" hidden>
-      <div class="g-empty" id="g-empty">Cargando fotos…</div>
-      <button class="nav prev" id="g-prev" type="button" aria-label="Foto anterior" hidden>‹</button>
-      <button class="nav next" id="g-next" type="button" aria-label="Foto siguiente" hidden>›</button>
-      <div class="g-bar" id="g-bar" hidden>
-        <span id="g-count"></span>
-        <span class="g-acts"><a class="g-one" id="g-zoom" href="#" target="_blank" rel="noopener">Ampliar</a><a class="g-one" id="g-one" href="#" download>Descargar</a></span>
-      </div>
-    </div>
-    <div class="thumbs" id="g-thumbs"></div>
-  </section>
-
   <details class="asis wrap" id="asis">
     <summary>Ver la lista de asistentes</summary>
   <div class="grid">
@@ -262,12 +222,18 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
   </div>
   </details>
 </main>
+<div class="car" id="car" role="dialog" aria-modal="true" aria-label="Fotos de la comida" hidden>
+  <img id="g-img" alt="">
+  <button class="nav prev" id="g-prev" type="button" aria-label="Foto anterior">‹</button>
+  <button class="nav next" id="g-next" type="button" aria-label="Foto siguiente">›</button>
+  <button class="x" id="g-x" type="button" aria-label="Cerrar">✕</button>
+  <div class="g-bar"><span id="g-count"></span><a class="btn dl" id="g-one" href="#" download>Descargar</a></div>
+</div>
 <footer class="band">
   <p>¡Nos vemos en La Cachimba! · ¡Felices fiestas!</p>
   <p class="alt">¿No carga cuando hay fútbol? Usa el enlace de respaldo:<br><a href="https://diegoov4.github.io/cenaNavidadSanIgnacio/">diegoov4.github.io/cenaNavidadSanIgnacio</a></p>
 </footer>
 
-<script src="vendor/jszip.min.js" defer></script>
 <script id="snap" type="application/json">null</script>
 <script>
 {
@@ -446,12 +412,10 @@ $('f').addEventListener('submit', async e => {
   } finally { go.disabled = false; }
 });
 
-// ---------------- Galería de fotos ----------------
+// ---------------- Carrusel de fotos ----------------
 const FOTOS = MIRROR ? 'https://' + WORKER + '/api/fotos' : '/api/fotos';
-let fotos = [], cur = 0, gLoaded = false, busy = false;
-const gImg = $('g-img'), gMsg = $('g-msg');
-const gSay = (t, err) => { gMsg.textContent = t; gMsg.className = 'g-msg' + (err ? ' err' : ''); };
-
+let fotos = [], cur = 0;
+const car = $('car'), gImg = $('g-img');
 function show(i){
   if (!fotos.length) return;
   cur = (i + fotos.length) % fotos.length;
@@ -460,149 +424,42 @@ function show(i){
   gImg.alt = 'Foto ' + (cur + 1) + ' de ' + fotos.length;
   $('g-count').textContent = (cur + 1) + ' / ' + fotos.length;
   $('g-one').href = FOTOS + '/' + f.id + '?dl=1';
-  $('g-zoom').href = FOTOS + '/' + f.id;
-  [...$('g-thumbs').children].forEach((b, k) => b.classList.toggle('on', k === cur));
-  const th = $('g-thumbs'), on = th.children[cur];
-  if (on){
-    const l = on.offsetLeft - th.offsetLeft, r = l + on.offsetWidth;
-    if (l < th.scrollLeft) th.scrollTo({ left: l - 8, behavior: 'smooth' });
-    else if (r > th.scrollLeft + th.clientWidth) th.scrollTo({ left: r - th.clientWidth + 8, behavior: 'smooth' });
-  }
-  if (fotos.length > 1){ new Image().src = FOTOS + '/' + fotos[(cur + 1) % fotos.length].id; }
+  $('g-prev').hidden = $('g-next').hidden = fotos.length < 2;
+  if (fotos.length > 1) new Image().src = FOTOS + '/' + fotos[(cur + 1) % fotos.length].id;
 }
-
-function renderGal(){
-  const n = fotos.length, has = n > 0;
-  gImg.hidden = !has; $('g-bar').hidden = !has;
-  $('g-prev').hidden = $('g-next').hidden = n < 2;
-  $('g-empty').hidden = has;
-  if (!has) $('g-empty').textContent = gLoaded ? 'Aún no hay fotos. ¡Sube la primera!' : 'No se pudieron cargar las fotos. Se reintentará sola.';
-  $('g-all').disabled = !has || busy;
-  $('g-all').textContent = has ? 'Descargar todas (' + n + ')' : 'Descargar todas';
-  $('g-sub').textContent = has ? n + (n === 1 ? ' foto' : ' fotos') + '. Pasa con las flechas o deslizando, y descárgalas cuando quieras.' : 'Sube las tuyas y descárgalas todas cuando quieras.';
-  const th = $('g-thumbs');
-  if (th.children.length !== n || [...th.children].some((b, k) => b.dataset.id !== fotos[k].id)){
-    th.textContent = '';
-    fotos.forEach((f, k) => {
-      const b = document.createElement('button'); b.type = 'button'; b.dataset.id = f.id;
-      b.setAttribute('aria-label', 'Ver foto ' + (k + 1));
-      const im = document.createElement('img'); im.loading = 'lazy'; im.alt = ''; im.src = FOTOS + '/' + f.id + '/mini';
-      b.append(im); b.onclick = () => show(k); th.append(b);
-    });
-  }
-  if (has) show(Math.min(cur, n - 1));
-}
-
-async function loadFotos(jumpLast){
+async function loadFotos(){
   try {
     const r = await fetchT(FOTOS, { cache: 'no-store' }, 10000);
     if (!r.ok) throw 0;
-    const data = await r.json();
-    gLoaded = true;
-    const grew = data.length > fotos.length;
-    fotos = data;
-    if (jumpLast && grew) cur = fotos.length - 1;
-    renderGal();
-  } catch(e){ if (!gLoaded) renderGal(); }
+    fotos = await r.json();
+    const b = $('g-open'); b.hidden = !fotos.length;
+    b.textContent = 'Abrir carrusel (' + fotos.length + (fotos.length === 1 ? ' foto)' : ' fotos)');
+  } catch(e){}
 }
 loadFotos();
-setInterval(() => { if (!document.hidden && !busy) loadFotos(); }, 20000);
-
+setInterval(() => { if (!document.hidden && car.hidden) loadFotos(); }, 30000);
+const open = () => { car.hidden = false; document.body.style.overflow = 'hidden'; show(0); $('g-x').focus(); };
+const close = () => { car.hidden = true; document.body.style.overflow = ''; $('g-open').focus(); };
+$('g-open').onclick = open;
+$('g-x').onclick = close;
 $('g-prev').onclick = () => show(cur - 1);
 $('g-next').onclick = () => show(cur + 1);
 document.addEventListener('keydown', e => {
-  if (e.target.closest('input,textarea')) return;
+  if (car.hidden) return;
+  if (e.key === 'Escape') close();
   if (e.key === 'ArrowLeft') show(cur - 1);
   if (e.key === 'ArrowRight') show(cur + 1);
 });
 {
   let x0 = null;
-  const st = $('g-stage');
-  st.addEventListener('pointerdown', e => { x0 = e.clientX; });
-  st.addEventListener('pointerup', e => {
+  gImg.addEventListener('pointerdown', e => { x0 = e.clientX; });
+  gImg.addEventListener('pointerup', e => {
     if (x0 === null) return;
     const dx = e.clientX - x0; x0 = null;
     if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1));
   });
-  st.addEventListener('pointercancel', () => { x0 = null; });
+  gImg.addEventListener('pointercancel', () => { x0 = null; });
 }
-
-// Reduce la foto en el móvil antes de subirla (y hace la miniatura).
-async function decode(file){
-  if (window.createImageBitmap){
-    try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); } catch(e){}
-  }
-  return await new Promise((ok, ko) => {
-    const im = new Image(), u = URL.createObjectURL(file);
-    im.onload = () => { URL.revokeObjectURL(u); ok(im); };
-    im.onerror = () => { URL.revokeObjectURL(u); ko(new Error('formato')); };
-    im.src = u;
-  });
-}
-function toJpeg(src, max, q){
-  const w0 = src.width, h0 = src.height, k = Math.min(1, max / Math.max(w0, h0));
-  const w = Math.round(w0 * k), h = Math.round(h0 * k);
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  c.getContext('2d').drawImage(src, 0, 0, w, h);
-  return new Promise(ok => c.toBlob(b => ok({ blob: b, w, h }), 'image/jpeg', q));
-}
-
-$('g-file').addEventListener('change', async e => {
-  const files = [...e.target.files]; e.target.value = '';
-  if (!files.length || busy) return;
-  busy = true; $('g-all').disabled = true;
-  let ok = 0, bad = 0;
-  for (let i = 0; i < files.length; i++){
-    gSay('Subiendo ' + (i + 1) + ' de ' + files.length + '…');
-    try {
-      const src = await decode(files[i]);
-      let full = await toJpeg(src, 2560, 0.86);
-      if (full.blob.size > 7.5e6) full = await toJpeg(src, 2000, 0.8);
-      const mini = await toJpeg(src, 480, 0.7);
-      if (src.close) src.close();
-      const fd = new FormData();
-      fd.append('foto', full.blob, 'foto.jpg'); fd.append('mini', mini.blob, 'mini.jpg');
-      fd.append('w', full.w); fd.append('h', full.h);
-      const r = await fetchT(FOTOS, { method: 'POST', body: fd }, 90000);
-      if (!r.ok) throw 0;
-      ok++;
-    } catch(err){ bad++; }
-  }
-  busy = false;
-  await loadFotos(true);
-  if (ok) $('g-stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
-  if (!bad) gSay(ok === 1 ? '¡Foto subida!' : '¡' + ok + ' fotos subidas!');
-  else gSay((ok ? ok + ' subidas, ' : '') + bad + (bad === 1 ? ' no se pudo subir.' : ' no se pudieron subir.') + ' Inténtalo de nuevo.', true);
-});
-
-$('g-all').addEventListener('click', async () => {
-  if (!fotos.length || busy || !window.JSZip) { if (!window.JSZip) gSay('No se pudo preparar la descarga. Recarga la página.', true); return; }
-  busy = true; const btn = $('g-all'); btn.disabled = true;
-  try {
-    const zip = new JSZip(), list = fotos.slice();
-    let done = 0, fail = 0;
-    const next = async () => {
-      while (list.length){
-        const k = fotos.length - list.length, f = list.shift();
-        try {
-          const r = await fetchT(FOTOS + '/' + f.id, {}, 60000);
-          if (!r.ok) throw 0;
-          zip.file('cachimba-' + String(k + 1).padStart(3, '0') + '.jpg', await r.blob());
-        } catch(e){ fail++; }
-        done++; gSay('Preparando el ZIP… ' + done + ' de ' + fotos.length);
-      }
-    };
-    await Promise.all([next(), next(), next(), next()]);
-    gSay('Comprimiendo…');
-    const blob = await zip.generateAsync({ type: 'blob', compression: 'STORE' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob); a.download = 'fotos-comida-cachimba.zip';
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    gSay(fail ? 'ZIP descargado, pero ' + fail + ' fotos no se pudieron incluir.' : '¡Listo! Se han descargado ' + fotos.length + ' fotos en un ZIP.', !!fail);
-  } catch(e){ gSay('No se pudo preparar la descarga. Inténtalo de nuevo.', true); }
-  finally { busy = false; renderGal(); }
-});
 }
 </script>
 </body>

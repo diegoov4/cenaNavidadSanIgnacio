@@ -1,12 +1,14 @@
 #!/usr/bin/env python3
 """Sube una o varias fotos a la galería de la web (igual que el botón «Subir fotos»).
 
-Uso: python3 scripts/subir_foto.py foto1.jpg [foto2.jpg ...]
+Uso: ADMIN_TOKEN=... python3 scripts/subir_foto.py foto1.jpg [foto2.jpg ...]
+(Solo el organizador puede subir: hace falta el ADMIN_TOKEN del Worker.)
 """
 import io, json, subprocess, sys, tempfile, os
 from PIL import Image, ImageOps
 
-API = "https://cena-navidad-cachimba.diego-ov4.workers.dev/api/fotos"
+API = os.environ.get("API", "https://cena-navidad-cachimba.diego-ov4.workers.dev/api/fotos")
+TOKEN = os.environ["ADMIN_TOKEN"]
 
 def jpeg(im, max_side, q):
     im = im.copy()
@@ -22,7 +24,7 @@ for path in sys.argv[1:]:
     with tempfile.TemporaryDirectory() as d:
         fp, mp = os.path.join(d, "foto.jpg"), os.path.join(d, "mini.jpg")
         open(fp, "wb").write(full); open(mp, "wb").write(mini)
-        out = subprocess.run(["curl", "-s", "-m", "120", "-F", f"foto=@{fp};type=image/jpeg",
+        out = subprocess.run(["curl", "-s", "-m", "120", "-H", f"Authorization: Bearer {TOKEN}", "-F", f"foto=@{fp};type=image/jpeg",
                               "-F", f"mini=@{mp};type=image/jpeg", "--form-string", f"w={w}",
                               "--form-string", f"h={h}", API], capture_output=True, text=True).stdout
     try:
