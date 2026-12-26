@@ -72,7 +72,9 @@ main{padding-block:36px 56px}
 .btn.dl{background:var(--gold);color:#1c120b}
 .btn:focus-visible,.car button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .car{position:fixed;inset:0;z-index:50;background:#0b0704;touch-action:pan-y;user-select:none}
-.car img{position:absolute;inset:0 0 76px;width:100%;height:calc(100% - 76px);object-fit:contain}
+.car img,.car video{position:absolute;inset:0 0 76px;width:100%;height:calc(100% - 76px);object-fit:contain;background:#000}
+.car video{z-index:1}
+.nav,.x{z-index:2}
 .nav{position:absolute;top:calc(50% - 38px);transform:translateY(-50%);width:50px;height:70px;border:0;border-radius:10px;background:rgba(30,18,10,.7);color:#fff;font-size:42px;line-height:1;cursor:pointer}
 .nav.prev{left:8px}.nav.next{right:8px}
 .x{position:absolute;top:max(10px,env(safe-area-inset-top));right:10px;width:48px;height:48px;border:0;border-radius:50%;background:rgba(30,18,10,.8);color:#fff;font-size:24px;cursor:pointer}
@@ -224,6 +226,7 @@ footer a{color:var(--gold);overflow-wrap:anywhere}
 </main>
 <div class="car" id="car" role="dialog" aria-modal="true" aria-label="Fotos de la comida" hidden>
   <img id="g-img" alt="">
+  <video id="g-vid" controls playsinline preload="metadata" hidden></video>
   <button class="nav prev" id="g-prev" type="button" aria-label="Foto anterior">‹</button>
   <button class="nav next" id="g-next" type="button" aria-label="Foto siguiente">›</button>
   <button class="x" id="g-x" type="button" aria-label="Cerrar">✕</button>
@@ -415,17 +418,21 @@ $('f').addEventListener('submit', async e => {
 // ---------------- Carrusel de fotos ----------------
 const FOTOS = MIRROR ? 'https://' + WORKER + '/api/fotos' : '/api/fotos';
 let fotos = [], cur = 0;
-const car = $('car'), gImg = $('g-img');
+const car = $('car'), gImg = $('g-img'), gVid = $('g-vid');
 function show(i){
   if (!fotos.length) return;
   cur = (i + fotos.length) % fotos.length;
-  const f = fotos[cur];
-  gImg.src = FOTOS + '/' + f.id;
+  const f = fotos[cur], vid = f.tipo === 'video';
+  gVid.pause();
+  gImg.hidden = vid; gVid.hidden = !vid;
+  if (vid){ gImg.removeAttribute('src'); gVid.poster = FOTOS + '/' + f.id + '/mini'; gVid.src = FOTOS + '/' + f.id; }
+  else { gVid.removeAttribute('src'); gVid.load(); gImg.src = FOTOS + '/' + f.id; }
   gImg.alt = 'Foto ' + (cur + 1) + ' de ' + fotos.length;
   $('g-count').textContent = (cur + 1) + ' / ' + fotos.length;
   $('g-one').href = FOTOS + '/' + f.id + '?dl=1';
   $('g-prev').hidden = $('g-next').hidden = fotos.length < 2;
-  if (fotos.length > 1) new Image().src = FOTOS + '/' + fotos[(cur + 1) % fotos.length].id;
+  const nx = fotos[(cur + 1) % fotos.length];
+  if (fotos.length > 1 && nx.tipo !== 'video') new Image().src = FOTOS + '/' + nx.id;
 }
 async function loadFotos(){
   try {
@@ -433,13 +440,17 @@ async function loadFotos(){
     if (!r.ok) throw 0;
     fotos = await r.json();
     const b = $('g-open'); b.hidden = !fotos.length;
-    b.textContent = 'Abrir carrusel (' + fotos.length + (fotos.length === 1 ? ' foto)' : ' fotos)');
+    const nv = fotos.filter(f => f.tipo === 'video').length, nf = fotos.length - nv;
+    const parts = [];
+    if (nf) parts.push(nf + (nf === 1 ? ' foto' : ' fotos'));
+    if (nv) parts.push(nv + (nv === 1 ? ' vídeo' : ' vídeos'));
+    b.textContent = 'Abrir carrusel (' + parts.join(' y ') + ')';
   } catch(e){}
 }
 loadFotos();
 setInterval(() => { if (!document.hidden && car.hidden) loadFotos(); }, 30000);
 const open = () => { car.hidden = false; document.body.style.overflow = 'hidden'; show(0); $('g-x').focus(); };
-const close = () => { car.hidden = true; document.body.style.overflow = ''; $('g-open').focus(); };
+const close = () => { gVid.pause(); car.hidden = true; document.body.style.overflow = ''; $('g-open').focus(); };
 $('g-open').onclick = open;
 $('g-x').onclick = close;
 $('g-prev').onclick = () => show(cur - 1);
